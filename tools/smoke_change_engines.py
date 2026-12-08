@@ -2,17 +2,20 @@
 import argparse
 import json
 import os
+import queue
 from pathlib import Path
 import socket
 import subprocess
 import sys
 import tempfile
+import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from installer.installer_lib import _pick_engine_variant, load_manifest
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser()
     parser.add_argument("executable", type=Path)
     exe = parser.parse_args().executable.resolve()
@@ -62,9 +65,8 @@ def main():
         peer = subprocess.Popen([str(engine)], cwd=engine.parent, env=env, text=True,
                                 encoding="utf-8", errors="replace", stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        import queue
-        import threading
         output = queue.Queue()
+
         def read():
             for line in peer.stdout:
                 output.put(line.rstrip())

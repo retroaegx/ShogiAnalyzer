@@ -72,6 +72,35 @@ def self_check() -> int:
     return 0
 
 
+def install_engine_launchers() -> None:
+    """Expose the launchers shipped inside the v1.2.1-compatible archive."""
+    from app_paths import installation_root, is_frozen, resource_root
+    if not is_frozen():
+        return
+    import tempfile
+    root = installation_root()
+    for source in (resource_root() / "launchers").glob("ChangeEngines.*"):
+        target = root / source.name
+        # Preserve existing user files at those paths.
+        if target.exists() or target.is_symlink():
+            continue
+        pending = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=root, delete=False) as out:
+                pending = Path(out.name)
+                out.write(source.read_bytes())
+            pending.chmod(0o755)
+            # An atomic create without replacing an existing file.
+            os.link(pending, target)
+        except FileExistsError:
+            pass
+        except OSError as exc:
+            print(f"[installer] {target.name}: {exc}", file=sys.stderr)
+        finally:
+            if pending is not None:
+                pending.unlink(missing_ok=True)
+
+
 def main() -> int:
     # PyInstaller's isolated interpreter ignores PYTHONIOENCODING. The launcher
     # decodes server pipes as UTF-8, so configure the actual pipe writers here.
@@ -82,7 +111,10 @@ def main() -> int:
     args = sys.argv[1:]
     if args and args[0] in ('--prepare-update', '--update-job', '--cleanup-update'):
         from installer.update import main as update_main
-        return update_main(args)
+        result = update_main(args)
+        if result == 0 and args[0] == "--cleanup-update":
+            install_engine_launchers()
+        return result
     if args == ["--self-check"]:
         return self_check()
     if args and args[0] == "--engine-python":
@@ -115,6 +147,8 @@ def main() -> int:
     if args and args != ["--change-engines"]:
         raise SystemExit("Usage: ShogiAnalyzer [--serve | --self-check | --change-engines]")
     from installer.run import main as installer_main
+    if not args:
+        install_engine_launchers()
     return installer_main()
 
 

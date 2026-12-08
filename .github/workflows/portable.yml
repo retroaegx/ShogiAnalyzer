@@ -71,6 +71,15 @@ jobs:
         if: runner.os == 'macOS' && !cancelled()
         run: python tools/smoke_change_engines.py dist/portable/app/ShogiAnalyzer/${{ matrix.executable }} --engine yaneuraou_v830git
       - run: python tools/smoke_updater.py dist/portable/app/ShogiAnalyzer/${{ matrix.executable }} --online-launcher
+      - name: Upgrade from the published v1.2.1 native package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${{ matrix.platform }}" in windows-*) ext=zip;; *) ext=tar.gz;; esac
+          old="ShogiAnalyzer-v1.2.1-${{ matrix.platform }}.$ext"
+          gh release download v1.2.1 -R retroaegx/ShogiAnalyzer -p "$old" -D dist/previous
+          python tools/smoke_updater.py dist/portable/app/ShogiAnalyzer/${{ matrix.executable }} --previous "dist/previous/$old"
       - run: ./dist/portable/app/ShogiAnalyzer/${{ matrix.executable }} --engine-python tools/probe_https.py --output dist/portable/https-probe.json
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && hashFiles('dist/portable/build-report.json') != '' }}

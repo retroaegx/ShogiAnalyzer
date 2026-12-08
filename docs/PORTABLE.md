@@ -58,4 +58,4 @@ Windows版に含むMicrosoft製ランタイムにはMicrosoftの条件が適用�
 
 ## エンジンと評価関数をあとから変える
 
-アプリを終了してから、Windowsでは `ChangeEngines.bat`、Linuxでは `./ChangeEngines.sh`、Macでは `ChangeEngines.command` を起動します。初回と同じメニューで組み合わせを選んで保存し、ShogiAnalyzerを起動してください。
+アプリを一度起動するとエンジン変更用のファイルが作成されます。アプリを終了してから、Windowsでは `ChangeEngines.bat`、Linuxでは `./ChangeEngines.sh`、Macでは `ChangeEngines.command` を起動します。初回と同じメニューで組み合わせを選んで保存し、ShogiAnalyzerを起動してください。

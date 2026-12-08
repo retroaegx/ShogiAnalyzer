@@ -71,7 +71,9 @@ def main() -> None:
     if sys.platform == "darwin":
         change_launchers.append("ChangeEngines.command")
     for name in change_launchers:
-        path = folder / name
+        # v1.2.1 validates the old top-level layout before it runs any new code.
+        path = folder / "_internal" / "launchers" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
         payload = (ROOT / name).read_text(encoding="utf-8")
         path.write_text(payload, encoding="utf-8", newline="\r\n" if sys.platform == "win32" else "\n")
         path.chmod(0o755)

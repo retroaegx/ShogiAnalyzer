@@ -8,131 +8,6 @@
   },
   "engines": [
     {
-      "id": "tuyouraou11mini_v990",
-      "name": "YaneuraOu + TsuyouraOu 11 mini (つようら王11mini) — auto-select by CPU",
-      "license": "GPLv3",
-      "license_url": "https://github.com/yaneurao/YaneuraOu/blob/master/LICENSE",
-      "terms_url": "https://yaneurao.fanbox.cc/posts/12761272",
-      "license_note": "The engine build for this evaluation file is distributed from the author's announcement (Windows 64bit only); on Linux it is built from the official source.",
-      "eval": {
-        "id": "tuyouraou11mini",
-        "name": "TsuyouraOu 11 mini (nn.bin + progress.bin)"
-      },
-      "platforms": [
-        {
-          "os": "windows",
-          "arch": "amd64",
-          "url": "https://storage.yaneu.com/yaneuraou/YaneuraOuV990-win64-forTuyo11.7z",
-          "sha256": "bc501e45b146a5efc7864a8d0d13af807a44c99f919acbe1535c26d1d92da356",
-          "extract_dir_hint": "yaneuraou-v990-tuyo11",
-          "engine_type_hint": "SFNN_ka2_4096_8_64_progress8"
-        },
-        {
-          "os": "linux",
-          "arch": "amd64",
-          "url": "https://github.com/yaneurao/YaneuraOu/archive/c1b80eaa09fe13d5f12b1599d1ae4d53c224de30.zip",
-          "filename": "YaneuraOu-c1b80eaa.zip",
-          "sha256": "5acbb5e1160bbad09497058d51f44a683d95cae7d32e0498cf8766536119c7b7",
-          "extract_dir_hint": "yaneuraou-v990-tuyo11",
-          "engine_type_hint": "",
-          "build": {
-            "source_dir": "YaneuraOu-c1b80eaa09fe13d5f12b1599d1ae4d53c224de30/source",
-            "edition": "YANEURAOU_ENGINE_SFNN_ka2_4096_8_64_progress8"
-          }
-        }
-      ]
-    },
-    {
-      "id": "aobannue_v11",
-      "name": "AobaNNUE v1.1 (engine + eval) — auto-select by CPU",
-      "license": "GPLv3",
-      "license_url": "https://github.com/yssaya/AobaNNUE/blob/master/Copying.txt",
-      "terms_url": "https://github.com/yssaya/AobaNNUE",
-      "license_note": "The distributor's zip (Google Drive, linked from the official release page) holds the Windows exe files, the evaluation file and the source.",
-      "eval": {
-        "id": "aobannue_nnue",
-        "name": "AobaNNUE (nn.bin, in the same zip)",
-        "license_url": "https://github.com/yssaya/AobaNNUE/releases/tag/v1.1",
-        "in_archive": true
-      },
-      "platforms": [
-        {
-          "os": "windows",
-          "arch": "amd64",
-          "url": "https://drive.usercontent.google.com/download?id=1bf7GGGM8vM8kQ_icAwbiR7IM6uH3BJ4u&export=download&confirm=t",
-          "filename": "20260103AobaNNUE.zip",
-          "sha256": "83d4798d7461e29e95ba1700f4f5bf10e670b360ab1004102e21b913c22ed979",
-          "extract_dir_hint": "aobannue_v11",
-          "engine_type_hint": "AobaNNUE"
-        },
-        {
-          "os": "linux",
-          "arch": "amd64",
-          "url": "https://drive.usercontent.google.com/download?id=1bf7GGGM8vM8kQ_icAwbiR7IM6uH3BJ4u&export=download&confirm=t",
-          "filename": "20260103AobaNNUE.zip",
-          "sha256": "83d4798d7461e29e95ba1700f4f5bf10e670b360ab1004102e21b913c22ed979",
-          "extract_dir_hint": "aobannue_v11",
-          "engine_type_hint": "",
-          "build": {
-            "source_dir": "AobaNNUE/source",
-            "edition": "YANEURAOU_ENGINE_NNUE_HALFKP_768X2_16_64"
-          }
-        }
-      ]
-    },
-    {
-      "id": "yaneuraou_v830git",
-      "name": "YaneuraOu v8.30 (NNUE) + Suisho5 — auto-select by CPU",
-      "license": "GPLv3",
-      "license_url": "https://github.com/yaneurao/YaneuraOu/blob/master/LICENSE",
-      "terms_url": "https://github.com/yaneurao/YaneuraOu",
-      "license_note": "Engine source/binaries are distributed from the official repository (license/terms are on the linked page).",
-      "eval": {
-        "id": "suisho5_nnue",
-        "name": "Suisho5 NNUE (nn.bin)",
-        "license_url": "https://github.com/yaneurao/YaneuraOu/releases/tag/suisho5",
-        "license_note": "Evaluation files are downloaded from the official release assets. Please review the linked terms before downloading."
-      },
-      "platforms": [
-        {
-          "os": "windows",
-          "arch": "amd64",
-          "url": "https://github.com/yaneurao/YaneuraOu/releases/download/v8.30git/yaneuraou-V830-git-win64-all.7z",
-          "sha256": "",
-          "extract_dir_hint": "yaneuraou-v830git",
-          "engine_type_hint": "NNUE_halfKP256"
-        },
-        {
-          "os": "darwin",
-          "arch": "amd64",
-          "url": "https://github.com/yaneurao/YaneuraOu/releases/download/v8.30git/yaneuraou-V830-git-mac-all.7z",
-          "sha256": "",
-          "extract_dir_hint": "yaneuraou-v830git",
-          "engine_type_hint": "NNUE_halfKP256"
-        },
-        {
-          "os": "darwin",
-          "arch": "arm64",
-          "url": "https://github.com/yaneurao/YaneuraOu/releases/download/v8.30git/yaneuraou-V830-git-mac-all.7z",
-          "sha256": "",
-          "extract_dir_hint": "yaneuraou-v830git",
-          "engine_type_hint": "NNUE_halfKP256"
-        },
-        {
-          "os": "linux",
-          "arch": "amd64",
-          "url": "",
-          "sha256": "",
-          "extract_dir_hint": "yaneuraou-v830git",
-          "engine_type_hint": "NNUE_halfKP256",
-          "build": {
-            "git": "https://github.com/yaneurao/YaneuraOu.git",
-            "tag": "v8.30git"
-          }
-        }
-      ]
-    },
-    {
       "id": "nagisa_v4",
       "name": "NAGISA V4 (engine + eval)",
       "author": "nagisa (GitHub: keinoda); based on YaneuraOu",
@@ -292,6 +167,131 @@
             "engine_name": "NAGISA_V4",
             "extra_cppflags": "-DHASH_KEY_BITS=128 -DTT_CLUSTER_SIZE=4 -DUSE_LAZY_EVALUATE -DUSE_FINNY_TABLES -DUSE_FINNY_RESET",
             "target_cpu": "APPLEM1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tuyouraou11mini_v990",
+      "name": "YaneuraOu + TsuyouraOu 11 mini (つようら王11mini) — auto-select by CPU",
+      "license": "GPLv3",
+      "license_url": "https://github.com/yaneurao/YaneuraOu/blob/master/LICENSE",
+      "terms_url": "https://yaneurao.fanbox.cc/posts/12761272",
+      "license_note": "The engine build for this evaluation file is distributed from the author's announcement (Windows 64bit only); on Linux it is built from the official source.",
+      "eval": {
+        "id": "tuyouraou11mini",
+        "name": "TsuyouraOu 11 mini (nn.bin + progress.bin)"
+      },
+      "platforms": [
+        {
+          "os": "windows",
+          "arch": "amd64",
+          "url": "https://storage.yaneu.com/yaneuraou/YaneuraOuV990-win64-forTuyo11.7z",
+          "sha256": "bc501e45b146a5efc7864a8d0d13af807a44c99f919acbe1535c26d1d92da356",
+          "extract_dir_hint": "yaneuraou-v990-tuyo11",
+          "engine_type_hint": "SFNN_ka2_4096_8_64_progress8"
+        },
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "url": "https://github.com/yaneurao/YaneuraOu/archive/c1b80eaa09fe13d5f12b1599d1ae4d53c224de30.zip",
+          "filename": "YaneuraOu-c1b80eaa.zip",
+          "sha256": "5acbb5e1160bbad09497058d51f44a683d95cae7d32e0498cf8766536119c7b7",
+          "extract_dir_hint": "yaneuraou-v990-tuyo11",
+          "engine_type_hint": "",
+          "build": {
+            "source_dir": "YaneuraOu-c1b80eaa09fe13d5f12b1599d1ae4d53c224de30/source",
+            "edition": "YANEURAOU_ENGINE_SFNN_ka2_4096_8_64_progress8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aobannue_v11",
+      "name": "AobaNNUE v1.1 (engine + eval) — auto-select by CPU",
+      "license": "GPLv3",
+      "license_url": "https://github.com/yssaya/AobaNNUE/blob/master/Copying.txt",
+      "terms_url": "https://github.com/yssaya/AobaNNUE",
+      "license_note": "The distributor's zip (Google Drive, linked from the official release page) holds the Windows exe files, the evaluation file and the source.",
+      "eval": {
+        "id": "aobannue_nnue",
+        "name": "AobaNNUE (nn.bin, in the same zip)",
+        "license_url": "https://github.com/yssaya/AobaNNUE/releases/tag/v1.1",
+        "in_archive": true
+      },
+      "platforms": [
+        {
+          "os": "windows",
+          "arch": "amd64",
+          "url": "https://drive.usercontent.google.com/download?id=1bf7GGGM8vM8kQ_icAwbiR7IM6uH3BJ4u&export=download&confirm=t",
+          "filename": "20260103AobaNNUE.zip",
+          "sha256": "83d4798d7461e29e95ba1700f4f5bf10e670b360ab1004102e21b913c22ed979",
+          "extract_dir_hint": "aobannue_v11",
+          "engine_type_hint": "AobaNNUE"
+        },
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "url": "https://drive.usercontent.google.com/download?id=1bf7GGGM8vM8kQ_icAwbiR7IM6uH3BJ4u&export=download&confirm=t",
+          "filename": "20260103AobaNNUE.zip",
+          "sha256": "83d4798d7461e29e95ba1700f4f5bf10e670b360ab1004102e21b913c22ed979",
+          "extract_dir_hint": "aobannue_v11",
+          "engine_type_hint": "",
+          "build": {
+            "source_dir": "AobaNNUE/source",
+            "edition": "YANEURAOU_ENGINE_NNUE_HALFKP_768X2_16_64"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yaneuraou_v830git",
+      "name": "YaneuraOu v8.30 (NNUE) + Suisho5 — auto-select by CPU",
+      "license": "GPLv3",
+      "license_url": "https://github.com/yaneurao/YaneuraOu/blob/master/LICENSE",
+      "terms_url": "https://github.com/yaneurao/YaneuraOu",
+      "license_note": "Engine source/binaries are distributed from the official repository (license/terms are on the linked page).",
+      "eval": {
+        "id": "suisho5_nnue",
+        "name": "Suisho5 NNUE (nn.bin)",
+        "license_url": "https://github.com/yaneurao/YaneuraOu/releases/tag/suisho5",
+        "license_note": "Evaluation files are downloaded from the official release assets. Please review the linked terms before downloading."
+      },
+      "platforms": [
+        {
+          "os": "windows",
+          "arch": "amd64",
+          "url": "https://github.com/yaneurao/YaneuraOu/releases/download/v8.30git/yaneuraou-V830-git-win64-all.7z",
+          "sha256": "",
+          "extract_dir_hint": "yaneuraou-v830git",
+          "engine_type_hint": "NNUE_halfKP256"
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "url": "https://github.com/yaneurao/YaneuraOu/releases/download/v8.30git/yaneuraou-V830-git-mac-all.7z",
+          "sha256": "",
+          "extract_dir_hint": "yaneuraou-v830git",
+          "engine_type_hint": "NNUE_halfKP256"
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "url": "https://github.com/yaneurao/YaneuraOu/releases/download/v8.30git/yaneuraou-V830-git-mac-all.7z",
+          "sha256": "",
+          "extract_dir_hint": "yaneuraou-v830git",
+          "engine_type_hint": "NNUE_halfKP256"
+        },
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "url": "",
+          "sha256": "",
+          "extract_dir_hint": "yaneuraou-v830git",
+          "engine_type_hint": "NNUE_halfKP256",
+          "build": {
+            "git": "https://github.com/yaneurao/YaneuraOu.git",
+            "tag": "v8.30git"
           }
         }
       ]

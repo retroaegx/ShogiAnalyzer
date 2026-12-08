@@ -1,7 +1,7 @@
 # ShogiAnalyzer
 
 自分の PC を将棋の検討サーバーにするアプリです。  
-PC で起動しておけば、同じ PC のブラウザやスマートフォン、出先からでも、棋譜の整理と解析エンジン（AobaNNUE、やねうら王 + つようら王11mini／水匠5、NAGISA V4）による検討ができます。
+PC で起動しておけば、同じ PC のブラウザやスマートフォン、出先からでも、棋譜の整理と解析エンジン（NAGISA V4、やねうら王 + つようら王11mini、AobaNNUE、水匠5）による検討ができます。
 
 - 盤面操作・分岐つき棋譜・KIF / KI2 / USI の読み込みと書き出し
 - 常時解析（候補手の矢印・評価値・読み筋）と全解析（評価値グラフ）
@@ -25,14 +25,14 @@ Web画面の文字はOSにあるフォントで表示します。画像共有用
 
 | ソフト | 種類 | ライセンス | 配布元 |
 |---|---|---|---|
+| NAGISA V4（nagisa / keinoda、やねうら王ベース） | 解析エンジン | GPLv3 | https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4 |
+| NAGISA_V4（nagisa / keinoda） | 評価データ（nn.bin・progress.bin） | 作者の利用条件 | https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4 |
 | やねうら王（つようら王11mini 対応版） | 解析エンジン | GPLv3 | https://yaneurao.fanbox.cc/posts/12761272 （Linux は https://github.com/yaneurao/YaneuraOu からビルド） |
 | つようら王11mini (nn.bin, progress.bin) | 評価関数 | MIT | https://yaneurao.fanbox.cc/posts/12761272 |
 | AobaNNUE | 解析エンジン | GPLv3 | https://github.com/yssaya/AobaNNUE |
 | AobaNNUE 評価関数 (nn.bin) | 評価関数 | 配布元に明記なし | https://github.com/yssaya/AobaNNUE/releases/tag/v1.1 |
 | やねうら王 | 解析エンジン | GPLv3 | https://github.com/yaneurao/YaneuraOu |
 | 水匠5 (nn.bin) | 評価関数 | 配布元に明記なし | https://github.com/yaneurao/YaneuraOu/releases/tag/suisho5 |
-| NAGISA V4（nagisa / keinoda、やねうら王ベース） | 解析エンジン | GPLv3 | https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4 |
-| NAGISA_V4（nagisa / keinoda） | 評価データ（nn.bin・progress.bin） | 作者の利用条件 | https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4 |
 | cloudflared | 外部公開用トンネル（Quick Tunnel） | Apache License 2.0 | https://github.com/cloudflare/cloudflared |
 
 - ShogiAnalyzer本体はMITで提供します。エンジンは別のプログラムとしてUSI（標準入出力）で通信する構成で、エンジン側のGPL等の条件はそのまま適用されます。
@@ -101,14 +101,14 @@ cd ShogiAnalyzer
 
 ### 自動導入できるエンジン
 
-インストーラーには、使用中のOS・CPUに対応する設定があるエンジンだけが表示されます。**番号はOSによって変わるため、表示されたエンジン名を確認して選んでください。**
+インストーラーには、使用中のOS・CPUに対応する設定があるエンジンだけが表示されます。**NAGISA V4に対応する環境では1番です。初回はEnterだけで、一覧の先頭にあるエンジンを選べます。**
 
 | エンジン・評価関数 | Windows x64 | Linux x64 | Mac Intel／Apple Silicon |
 |---|---|---|---|
+| NAGISA V4 | 公式バイナリを取得（AVX2以上） | 公式バイナリを取得（AVX2以上、Ubuntu 24.04相当以降）。古いglibc環境では手元でビルド | 作者の対応ソースから手元でビルド（Intel／Apple Silicon） |
 | やねうら王＋つようら王11mini | 実行ファイルを取得 | ソースからビルド | 自動導入対象外 |
 | AobaNNUE v1.1 | 実行ファイルを取得 | ソースからビルド | 自動導入対象外 |
 | やねうら王v8.30＋水匠5 | 実行ファイルを取得 | ソースからビルド | Mac用の配布物を取得 |
-| NAGISA V4 | 公式バイナリを取得（AVX2以上） | 公式バイナリを取得（AVX2以上、Ubuntu 24.04相当以降）。古いglibc環境では手元でビルド | 作者の対応ソースから手元でビルド（Intel／Apple Silicon） |
 
 NAGISA V4の取得量は約149 MBです。対応CPUではAVX-512版を優先します。Macでビルドする前に、ターミナルで `xcode-select --install` を実行し、Command Line Toolsを入れてください。古いglibc環境のLinuxでビルドする場合は `make` とC++コンパイラーが必要です（Ubuntuでは `sudo apt install build-essential`）。ネイティブ配布版ではビルド時に同梱Pythonを使います。
 

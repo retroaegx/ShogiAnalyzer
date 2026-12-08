@@ -21,7 +21,7 @@ tar.gzを展開したShogiAnalyzerフォルダーをターミナルで開き、`
 
 ## エンジンの対応と初回設定
 
-Windows/Linuxでは、やねうら王＋つようら王11mini、AobaNNUE、やねうら王v8.30＋水匠5、NAGISA V4を選べます。Macでは、やねうら王v8.30＋水匠5のMac用バイナリを取得するか、NAGISA V4を作者の対応ソースからビルドできます。NAGISA V4のMacでのビルドにはCommand Line Tools（`xcode-select --install`）、古いglibc環境のLinuxではmake・C++コンパイラーが必要です。ネイティブ版のPythonは同梱されています。NAGISA V4の評価データの条件は[作者の配布ページ](https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4)を確認してください。
+NAGISA V4は対応環境で1番に表示されます。Windows/Linuxでは、やねうら王＋つようら王11mini、AobaNNUE、やねうら王v8.30＋水匠5も選べます。Macでは、NAGISA V4を作者の対応ソースからビルドするか、やねうら王v8.30＋水匠5のMac用バイナリを取得できます。NAGISA V4のMacでのビルドにはCommand Line Tools（`xcode-select --install`）、古いglibc環境のLinuxではmake・C++コンパイラーが必要です。ネイティブ版のPythonは同梱されています。NAGISA V4の評価データの条件は[作者の配布ページ](https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4)を確認してください。
 
 1. 初回起動でパスワード保護の有効/無効を選び、Enterを押します。外部公開ではy、このPCだけで使う場合はnでも利用できます。
 2. 表示されたエンジン名を確認して番号を入力し、Enterを押します。番号はOSによって異なります。手動指定はm、解析なしで起動する場合はsです。

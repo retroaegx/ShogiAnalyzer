@@ -153,18 +153,6 @@
     padding: 6px 2px 7px;
     border-top: 1px solid var(--line);
   }
-  .mini-onoff {
-    display: inline-flex; align-items: center; gap: 5px; flex: none;
-    height: 28px; padding: 0 9px;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    background: var(--surface-2); color: var(--muted);
-    font-size: 11.5px; font-weight: 700;
-  }
-  .mini-onoff i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
-  .mini-onoff b { font-family: var(--font-num); font-size: 13px; letter-spacing: .08em; }
-  .mini-onoff.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
-  .mini-onoff.on i { background: var(--accent-ink); animation: pulse 1.4s ease-in-out infinite; }
   .mini-score { font-family: var(--font-num); font-size: 24px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; flex: none; }
   .mini-score.plus { color: var(--sente); }
   .mini-depth { flex: none; font-family: var(--font-num); font-size: 11.5px; font-weight: 600; color: var(--faint); line-height: 1; letter-spacing: .02em; }
@@ -226,10 +214,6 @@
   .card-head h2 { font-size: 17px; letter-spacing: .1em; white-space: nowrap; }
   .card-head h2 .en { display: none; }
   .icon-btn.gear { width: 28px; height: 28px; }
-  .onoff-wrap { gap: 6px; }
-  .onoff-label { font-size: 12px; letter-spacing: .04em; }
-  .onoff { padding: 2px; gap: 2px; border-radius: 9px; }
-  .onoff button { min-width: 42px; height: 28px; padding: 0 8px; font-size: 13px; border-radius: 7px; }
   .analysis-ctl { padding: 0 12px 10px; gap: 8px; }
   .ctl-label { font-size: 11.5px; }
   .seg button { min-width: 26px; height: 26px; padding: 0 6px; }
@@ -279,7 +263,6 @@
   .kifu-btn, .nav-btn.flip-btn { font-size: 9.5px; }
   .kifu-btn .ico, .nav-btn.flip-btn .ico { width: 16px; height: 16px; }
   .mini-eval { padding: 3px 2px 4px; }
-  .mini-onoff { height: 24px; }
   .mini-score { font-size: 19px; }
   .analysis-card .analysis-ctl { padding: 2px 8px 3px; }
   .ctl-label { font-size: 11px; }
@@ -290,15 +273,12 @@
 
 @media (max-width: 380px) {
   .mini-eval { gap: 6px; }
-  .mini-onoff { padding: 0 7px; gap: 4px; font-size: 11px; }
-  .mini-onoff b { font-size: 12px; }
   .mini-score { font-size: 21px; }
   .mini-verdict { font-size: 11.5px; padding: 2px 6px; }
   .mini-best { font-size: 13px; }
   .mini-best small { display: none; }
   .navbar { gap: 5px; padding: 5px 5px 0; }
   .nav-group { gap: 5px; }
-  .onoff button { min-width: 38px; padding: 0 6px; }
   .seg button { min-width: 24px; padding: 0 5px; }
   .eval-score { font-size: 32px; }
 }

@@ -82,7 +82,7 @@ const els = {
   analysisCtl: document.querySelector(".analysis-ctl"),
   miniEval: $("miniEval"),
   navbar: document.querySelector(".board-area .navbar"),
-  analysisOnOff: $("analysisOnOff"),
+  analysisSwitches: document.querySelectorAll(".analysis-switch"),
   engineSettingsBtn: $("engineSettingsBtn"),
   analyzeAllBtn: $("analyzeAllBtn"),
   batchProgress: $("batchProgress"),
@@ -111,7 +111,6 @@ const els = {
   settingsBtn: $("settingsBtn"),
   licenseBtn: $("licenseBtn"),
   menuBtn: $("menuBtn"),
-  miniOnOff: $("miniOnOff"),
   miniScore: $("miniScore"),
   miniDepth: $("miniDepth"),
   miniVerdict: $("miniVerdict"),
@@ -2019,10 +2018,6 @@ function verdict(cp) {
 
 // Phone: one-line summary inside the sticky nav bar (score, verdict, engine's best move).
 function renderMiniEval(best, cp, side) {
-  const a = state.analysis;
-  els.miniOnOff.classList.toggle("on", a.enabled);
-  els.miniOnOff.querySelector("b").textContent = a.enabled ? "ON" : "OFF";
-  els.miniOnOff.disabled = !a.available || !canEdit();
   els.miniScore.textContent = best ? formatScore(best, side) : "±0";
   els.miniScore.className = `mini-score ${cp == null ? "" : cp >= 0 ? "plus" : "minus"}`;
   els.miniScore.style.opacity = best ? "" : "0.4";
@@ -2047,11 +2042,9 @@ function renderAnalysis() {
   const a = state.analysis;
   const on = a.enabled;
   const canUse = a.available && canEdit();
-  for (const b of els.analysisOnOff.querySelectorAll("button")) {
-    const isOn = b.dataset.v === "on";
-    b.classList.toggle("active", isOn === on);
-    b.setAttribute("aria-pressed", String(isOn === on));
-    b.disabled = !canUse;
+  for (const control of els.analysisSwitches) {
+    control.setAttribute("aria-checked", String(on));
+    control.disabled = !canUse;
   }
   for (const b of els.multipvSeg.querySelectorAll("button")) {
     b.classList.toggle("on", Number(b.dataset.v) === a.multipv);
@@ -3472,10 +3465,9 @@ function wire() {
   });
   els.plySlider.addEventListener("change", () => jump(state.mainLine[Number(els.plySlider.value)]));
 
-  els.analysisOnOff.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-v]");
-    if (b && !b.disabled) setAnalysisEnabled(b.dataset.v === "on");
-  });
+  for (const control of els.analysisSwitches) {
+    control.addEventListener("click", () => setAnalysisEnabled(!state.analysis.enabled));
+  }
   els.analyzeAllBtn.addEventListener("click", () => {
     if (!state.analysis.available || !state.isOwner) return;
     if (state.batch) {
@@ -3492,7 +3484,6 @@ function wire() {
     toast("info", `全解析を開始します（${n}局面 × ${seconds}秒 ≒ ${Math.ceil((n * seconds) / 60)}分）`);
   });
   els.engineSettingsBtn.addEventListener("click", openEngineSettings);
-  els.miniOnOff.addEventListener("click", () => setAnalysisEnabled(!state.analysis.enabled));
   els.multipvSel.addEventListener("change", () => {
     els.multipvSeg.querySelector(`button[data-v="${els.multipvSel.value}"]`)?.click();
   });
@@ -3758,8 +3749,9 @@ function wire() {
         els.flipBtn.click();
         break;
       case " ":
+        if (e.target.closest?.(".analysis-switch")) break;
         e.preventDefault();
-        setAnalysisEnabled(!state.analysis.enabled);
+        if (!e.repeat) setAnalysisEnabled(!state.analysis.enabled);
         break;
       case "Escape":
         clearSelection();

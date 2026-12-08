@@ -28,10 +28,6 @@ from installer.update_lock import LOCK_NAME, installation_lock
 
 KEEP = ('.env', '.venv', '.git', 'engines', 'tools/cloudflared', 'server/data', LOCK_NAME,
         '.UpdateRecovery.bat', '.UpdateRecovery.sh', '.UpdateRecovery.json')
-NATIVE_NAMES = {'ShogiAnalyzer.exe', 'ShogiAnalyzer', '_internal', 'third_party_sources',
-                'BUILD_INFO.json', 'README.txt', 'THIRD_PARTY.txt', 'THIRD-PARTY.txt',
-                'Start.bat', 'Start.command', 'Update.bat', 'Update.sh', 'Update.command',
-                'ChangeEngines.bat', 'ChangeEngines.sh', 'ChangeEngines.command', 'LICENSE'}
 WORK_PREFIX = '.shogianalyzer-update-'
 JOB_PREFIX = 'ShogiAnalyzer-update-'
 MAX_EXPANDED = 4 * 1024**3
@@ -259,14 +255,17 @@ def apply_package(package: Path, target: Path, work: Path, *, native: bool, home
     if not version_file.is_file() or compare_versions(version_file.read_text(encoding='utf-8').strip(), version) != 0:
         raise UpdateError('配布物内のバージョンが一致しません。')
     if native:
-        names = {p.name for p in package.iterdir()}
-        if names - NATIVE_NAMES - {LOCK_NAME} or not (package/'_internal').is_dir() or (package/'_internal').is_symlink():
+        if not (package/'_internal').is_dir() or (package/'_internal').is_symlink():
             raise UpdateError('ネイティブ配布物の構成が想定と違います。')
         executable = 'ShogiAnalyzer.exe' if sys.platform == 'win32' else 'ShogiAnalyzer'
         if not (package/executable).is_file() or (package/executable).is_symlink():
             raise UpdateError('対応する実行ファイルがありません。')
-        self_check(package)
-        paths = [Path(n) for n in sorted(names - {LOCK_NAME})]
+        paths = sorted((p.relative_to(package) for p in package.iterdir() if p.name != LOCK_NAME), key=str)
+        # Native packages replace directories as units. Protect parents too,
+        # so a new top-level directory cannot replace, for example, server/data.
+        protected_roots = {key.split('/')[0].casefold() for key in KEEP}
+        if any(kept(rel) or rel.name.casefold() in protected_roots for rel in paths):
+            raise UpdateError('利用者データを上書きする配布物です。')
     else:
         if not (package/'installer/run.py').is_file() or not (package/'server/assets_web/index.html').is_file():
             raise UpdateError('ソース配布物の構成が想定と違います。')
@@ -291,6 +290,8 @@ def apply_package(package: Path, target: Path, work: Path, *, native: bool, home
                 raise UpdateError('更新先の親がリンクになっています。')
             if parent.exists() and not parent.is_dir(): raise UpdateError('更新先のフォルダーがファイルと衝突しています。')
     if app_running(home): raise UpdateError('ShogiAnalyzerを終了してから更新してください。')
+    if native:
+        self_check(package)
     value = {'target': str(target), 'package': package.name, 'status': 'applying', 'operations': []}
     path = work/'transaction.json'; _journal(path, value)
     try:

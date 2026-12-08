@@ -292,7 +292,7 @@ Cloudflare ダッシュボード →「Zero Trust」→「Access」→「アプ�
 
 ## 6. 解析エンジン・評価関数を変える
 
-1. ShogiAnalyzerを終了します。
+1. ShogiAnalyzerを一度起動し、終了します。
 2. Windowsは `ChangeEngines.bat`、Linuxは `./ChangeEngines.sh`、Macは `ChangeEngines.command` を開きます。Macのターミナルからは `./ChangeEngines.sh` も使えます。
 3. 初回起動時と同じ一覧からエンジンと評価関数の組み合わせを選び、配布元の条件に同意して取得します。導入済みの組み合わせは再利用できます。手元のエンジンを指定する場合は `m` を選び、実行ファイルと評価関数フォルダーを指定します。
 4. 保存の表示を確認してからShogiAnalyzerを起動します。変更は `.env` に反映されます。

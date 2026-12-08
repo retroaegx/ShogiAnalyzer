@@ -89,6 +89,9 @@ def main():
                 assert (Path(temp) / 'server/data/app.db').is_file()
                 assert not (Path(temp) / '.venv').exists()
                 assert not (Path(temp) / 'engines').exists()
+                launcher_name = {'win32': 'ChangeEngines.bat', 'darwin': 'ChangeEngines.command'}.get(
+                    sys.platform, 'ChangeEngines.sh')
+                assert (exe.parent / launcher_name).is_file(), 'Engine changer launcher was not created'
                 print(json.dumps({'ok':True, 'normal_launcher':True, 'http_assets':True, 'no_python_on_path':True, 'no_engine_download':True, 'external_usi':True, 'updater_blocks_running_app':True}))
             finally:
                 children = psutil.Process(proc.pid).children(recursive=True)

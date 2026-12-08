@@ -59,6 +59,31 @@ class UpdaterTests(unittest.TestCase):
         u.apply_package(unpacked/'pkg',target,work,native=False,home=target,version='v2.0.0')
         self.assertEqual((target/'VERSION').read_text(),'2.0.0')
         for name,data in keep.items():self.assertEqual((target/name).read_bytes(),data)
+    def test_native_update_accepts_new_application_files(self):
+        target = self.package(self.root / 'target', '1.0.0', native=True)
+        work = target / (u.WORK_PREFIX + 'test')
+        package = self.package(work / 'unpacked/pkg', native=True)
+        new_feature = package / 'new-feature'
+        new_feature.mkdir()
+        (new_feature / 'launcher').write_bytes(b'new')
+        with patch.object(u, 'self_check'):
+            u.apply_package(package, target, work, native=True, home=target, version='2.0.0')
+        self.assertEqual((target / 'new-feature/launcher').read_bytes(), b'new')
+
+    def test_native_update_rejects_direct_and_ancestor_user_data_replacement(self):
+        target = self.package(self.root / 'target', '1.0.0', native=True)
+        work = target / (u.WORK_PREFIX + 'test')
+        package = self.package(work / 'unpacked/pkg', native=True)
+        for root in ('.env', 'server', 'tools', 'ENGINEs'):
+            path = package / root
+            path.write_bytes(b'not application data')
+            with patch.object(u, 'self_check') as check:
+                with self.assertRaisesRegex(u.UpdateError, '利用者データ'):
+                    u.apply_package(package, target, work, native=True, home=target, version='2.0.0')
+                check.assert_not_called()
+            path.unlink()
+        self.assertEqual((target / '_internal/VERSION').read_text(), '1.0.0')
+
     def test_failed_native_health_check_restores_complete_old_runtime(self):
         target=self.package(self.root/'target','1.0.0',True);(target/'_internal/obsolete.dll').write_bytes(b'old')
         work=target/(u.WORK_PREFIX+'test');(work/'unpacked').mkdir(parents=True)

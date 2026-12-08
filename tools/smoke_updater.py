@@ -35,16 +35,20 @@ def worker(job: Path, archive: Path):
     assert run_job(job, confirm=lambda: True, fetch_release=lambda repo: info, downloader=download)
 
 
-def run(exe: Path, archive: Path, *, online_launcher=False):
+def run(exe: Path, archive: Path, *, online_launcher=False, previous: Path | None = None):
     from installer.update import extract_archive, JOB_PREFIX
     script = Path(__file__).resolve()
     with tempfile.TemporaryDirectory(prefix='Shogi updater test ') as temp:
         root = Path(temp).resolve(); home=root/'user data'; home.mkdir()
-        installed=extract_archive(archive,root/'unpacked')
+        installed=extract_archive(previous or archive,root/'unpacked')
         target=root/'App with spaces 日本語'; installed.rename(target)
         binary=target/exe.name
-        version=(target/'_internal/VERSION').read_text().strip()
-        (target/'_internal/VERSION').write_text('0.0.0')
+        if previous:
+            version = (exe.parent/'_internal/VERSION').read_text().strip()
+            assert (target/'_internal/VERSION').read_text().strip() == '1.2.1'
+        else:
+            version = (target/'_internal/VERSION').read_text().strip()
+            (target/'_internal/VERSION').write_text('0.0.0')
         (target/'_internal/obsolete-runtime-marker').write_text('must disappear')
         with socket.socket() as sock:
             sock.bind(('127.0.0.1',0)); port=sock.getsockname()[1]
@@ -78,6 +82,8 @@ def run(exe: Path, archive: Path, *, online_launcher=False):
         with external_libraries():
             subprocess.run([str(binary),'--cleanup-update',str(job)],env=spawn_args(env),check=True,timeout=60)
         assert not job.exists()
+        launcher = {'win32': 'ChangeEngines.bat', 'darwin': 'ChangeEngines.command'}.get(sys.platform, 'ChangeEngines.sh')
+        assert (target / launcher).is_file(), 'Update did not expose ChangeEngines'
         assert not any(target.glob('.UpdateRecovery.*'))
         assert not any(target.glob('.shogianalyzer-update-*'))
         if online_launcher:
@@ -104,13 +110,19 @@ def run(exe: Path, archive: Path, *, online_launcher=False):
             assert not any(target.glob('.UpdateRecovery.*'))
         print(json.dumps({'ok':True,'native_replacement':True,'no_python_on_path':True,
             'user_data_unchanged':True,'obsolete_runtime_removed':True,'helper_cleaned':True,
-            'online_launcher':online_launcher,'platform':sys.platform}),flush=True)
+            'online_launcher':online_launcher,'platform':sys.platform,
+            'from_public_1.2.1':previous is not None,'engine_changer_installed':True}),flush=True)
 
 
 if __name__=='__main__':
     if sys.argv[1:2]==['--worker']:
         worker(Path(sys.argv[2]),Path(sys.argv[3]))
     else:
+        previous = None
+        if '--previous' in sys.argv:
+            index = sys.argv.index('--previous')
+            previous = Path(sys.argv[index + 1]).resolve()
+            del sys.argv[index:index + 2]
         online_launcher='--online-launcher' in sys.argv
         if online_launcher:sys.argv.remove('--online-launcher')
         exe=Path(sys.argv[1]).resolve()
@@ -119,4 +131,4 @@ if __name__=='__main__':
             archives=list(exe.parents[2].glob('ShogiAnalyzer-v*.zip'))+list(exe.parents[2].glob('ShogiAnalyzer-v*.tar.gz'))
             assert len(archives)==1,archives
             archive=archives[0]
-        run(exe,archive,online_launcher=online_launcher)
+        run(exe,archive,online_launcher=online_launcher,previous=previous)

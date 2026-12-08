@@ -30,7 +30,8 @@ KEEP = ('.env', '.venv', '.git', 'engines', 'tools/cloudflared', 'server/data', 
         '.UpdateRecovery.bat', '.UpdateRecovery.sh', '.UpdateRecovery.json')
 NATIVE_NAMES = {'ShogiAnalyzer.exe', 'ShogiAnalyzer', '_internal', 'third_party_sources',
                 'BUILD_INFO.json', 'README.txt', 'THIRD_PARTY.txt', 'THIRD-PARTY.txt',
-                'Start.bat', 'Start.command', 'Update.bat', 'Update.sh', 'Update.command', 'LICENSE'}
+                'Start.bat', 'Start.command', 'Update.bat', 'Update.sh', 'Update.command',
+                'ChangeEngines.bat', 'ChangeEngines.sh', 'ChangeEngines.command', 'LICENSE'}
 WORK_PREFIX = '.shogianalyzer-update-'
 JOB_PREFIX = 'ShogiAnalyzer-update-'
 MAX_EXPANDED = 4 * 1024**3

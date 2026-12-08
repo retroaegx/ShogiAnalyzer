@@ -15,6 +15,7 @@ import tarfile
 import time
 import zipfile
 import shlex
+from uuid import uuid4
 
 from app_paths import resource_root, runtime_home, is_frozen
 from external_process import external_env, external_libraries
@@ -150,6 +151,33 @@ def read_env_value(path: Path, key: str) -> str:
     return ""
 
 
+def _write_settings(path: Path, values: dict[str, str]) -> None:
+    content = "".join(f"{line}\n" for line in _settings_lines(path, values)).encode("utf-8")
+    tmp = path.with_name(f".{path.name}-{uuid4().hex}.tmp")
+    try:
+        with os.fdopen(os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as temporary:
+            temporary.write(content)
+        if path.exists():
+            tmp.chmod(path.stat().st_mode & 0o777)
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _settings_lines(path: Path, values: dict[str, str]) -> list[str]:
+    lines = path.read_text(encoding="utf-8-sig").splitlines() if path.exists() else []
+    remaining = set(values)
+    for index, line in enumerate(lines):
+        if not line.lstrip().startswith("#") and "=" in line:
+            key = line.split("=", 1)[0].strip()
+            if key in values:
+                # Rewrite every occurrence so an old duplicate cannot override an empty value.
+                lines[index] = f"{key}={values[key]}"
+                remaining.discard(key)
+    lines.extend(f"{key}={value}" for key, value in values.items() if key in remaining)
+    return lines
+
+
 def fill_env_value(path: Path, key: str, value: str) -> bool:
     """Write KEY=value into the settings file if KEY is missing or empty there.
 
@@ -157,18 +185,7 @@ def fill_env_value(path: Path, key: str, value: str) -> bool:
     """
     if not value or read_env_value(path, key):
         return False
-    try:
-        lines = path.read_text(encoding="utf-8-sig").splitlines()
-    except OSError:
-        lines = []
-    for i, raw in enumerate(lines):
-        line = raw.strip()
-        if not line.startswith("#") and "=" in line and line.split("=", 1)[0].strip() == key:
-            lines[i] = f"{key}={value}"
-            break
-    else:
-        lines.append(f"{key}={value}")
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    _write_settings(path, {key: value})
     return True
 
 
@@ -523,10 +540,32 @@ def _has_os_variant(engine: dict) -> bool:
 
 
 def _pick_engine_variant(engine: dict) -> dict | None:
+    system, arch = _os_key(), _arch_key()
+    cpu_flags = None
     for variant in engine.get("platforms") or []:
-        if (variant.get("os") or "").lower() == _os_key() and (variant.get("arch") or "").lower() == _arch_key():
-            return variant
+        if variant["os"] != system or variant["arch"] != arch:
+            continue
+        if (minimum := variant.get("glibc_min")) and not _has_glibc(minimum):
+            continue
+        if required := variant.get("cpu_flags"):
+            if cpu_flags is None:
+                cpu_flags = {f.replace("_", "").replace(".", "") for f in _cpu_flags()}
+                if "bmi" in cpu_flags:
+                    cpu_flags.add("bmi1")
+            if not set(required) <= cpu_flags:
+                continue
+        return variant
     return None
+
+
+def _has_glibc(minimum: str) -> bool:
+    # platform.libc_ver() scans the current executable, not the host's runtime.
+    try:
+        version = os.confstr("CS_GNU_LIBC_VERSION") or ""
+    except (OSError, ValueError):
+        return False
+    match = re.fullmatch(r"glibc (\d+)\.(\d+).*", version)
+    return bool(match and tuple(map(int, match.groups())) >= tuple(map(int, minimum.split("."))))
 
 
 def _sha256_verify_if_present(path: Path, sha256_hex: str) -> None:
@@ -607,6 +646,13 @@ def guess_eval_dir_from_exe(exe_path: Path) -> Path | None:
         pass
 
     seen: set[str] = set()
+    for parent in exe_path.parents:
+        # Staged engine folders have a sibling eval directory at the package root,
+        # even if the author's binary is nested in more than two directories.
+        if parent.name == "_engine_extract":
+            candidates.append(parent.parent / "eval")
+            break
+
     for d in candidates:
         try:
             key = str(d.resolve())
@@ -685,11 +731,12 @@ def _download_eval_if_needed(root: Path, engine: dict, engines_dir: Path) -> Pat
                 if p.is_file():
                     nn = p
                     break
-            if nn:
-                # the files next to nn.bin belong to it too (progress.bin, eval_options.txt with FV_SCALE, ...)
-                for p in nn.parent.iterdir():
-                    if p.is_file():
-                        shutil.copy2(p, eval_dir / p.name)
+            if nn is None:
+                raise RuntimeError("Missing nn.bin")
+            # The files next to nn.bin contain matching evaluation settings and data.
+            for p in nn.parent.iterdir():
+                if p.is_file():
+                    shutil.copy2(p, eval_dir / p.name)
             shutil.rmtree(tmp, ignore_errors=True)
         except Exception as exc:
             print(tr(f"[installer] 評価関数の展開に失敗しました: {exc}", f"[installer] eval extract failed: {exc}"))
@@ -698,7 +745,7 @@ def _download_eval_if_needed(root: Path, engine: dict, engines_dir: Path) -> Pat
         # direct file: if it is nn.bin, put it
         if dst.name.lower() == "nn.bin":
             shutil.copy2(dst, eval_dir / "nn.bin")
-    return eval_dir
+    return eval_dir if (eval_dir / "nn.bin").is_file() else None
 
 
 def _download_engine_variant(root: Path, engine: dict) -> Path | None:
@@ -717,8 +764,28 @@ def _download_engine_variant(root: Path, engine: dict) -> Path | None:
     eval_meta = engine.get("eval") or {}
     eval_in_archive = bool(eval_meta.get("in_archive"))
 
+    engine_dir = runtime_home() / "engines" / engine["id"]
+    # Match the selected platform/CPU and archive revision before reusing a managed installation.
+    key = hashlib.sha256(json.dumps(variant, sort_keys=True).encode()).hexdigest()[:16]
+    for cached in sorted(engine_dir.glob(f"{key}-*")):
+        if cached.is_dir():
+            candidate = _installed_engine(cached, engine, variant)
+            if candidate:
+                print(tr("[installer] 導入済みのファイルを使います。", "[installer] Using the installed engine."))
+                return candidate
+
+    if build.get("target_cpu"):
+        missing = [tool for tool in ("make", "clang++" if _os_key() == "darwin" else "c++") if not shutil.which(tool)]
+        if missing:
+            help_text = "xcode-select --install" if _os_key() == "darwin" else "sudo apt install build-essential"
+            print(tr(f"[installer] ビルドツールが必要です: {', '.join(missing)}。導入例: {help_text}",
+                     f"[installer] Build tools required: {', '.join(missing)}. Example: {help_text}"))
+            return None
+
     print(tr("\n[installer] エンジンのダウンロード", "\n[installer] Engine download"))
     print(tr(f"  名前      : {name}", f"  name   : {name}"))
+    if engine.get("author"):
+        print(tr("  作者      : ", "  author : ") + engine["author"])
     _print_license(str(engine.get("license") or ""), [("ライセンス条項|license text", lic), ("規約|terms", terms)])
     if eval_in_archive:
         # the evaluation file comes in the same download: its terms are shown here, before the one consent
@@ -743,12 +810,23 @@ def _download_engine_variant(root: Path, engine: dict) -> Path | None:
         if not _prompt_consent("エンジン（ソースからビルド）", "engine (built from source)"):
             return None
 
-    engines_dir = runtime_home() / "engines" / (engine.get("id") or "engine")
-    engines_dir.mkdir(parents=True, exist_ok=True)
-    # download/extract or build
+    engine_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".install-", dir=engine_dir) as temp:
+        staged = Path(temp) / "package"
+        staged.mkdir()
+        best = _prepare_engine(root, engine, variant, staged)
+        if best is None:
+            return None
+        installed = engine_dir / f"{key}-{uuid4().hex[:8]}"
+        staged.rename(installed)
+        return installed / best.relative_to(staged)
+
+
+def _prepare_engine(root: Path, engine: dict, variant: dict, engines_dir: Path) -> Path | None:
+    url = (variant.get("url") or "").strip()
+    build = variant.get("build") or {}
+    eval_meta = engine.get("eval") or {}
     extracted_root = engines_dir / "_engine_extract"
-    if extracted_root.exists():
-        shutil.rmtree(extracted_root, ignore_errors=True)
 
     if url:
         # "filename": for links whose path is not the file name (e.g. Google Drive)
@@ -763,7 +841,11 @@ def _download_engine_variant(root: Path, engine: dict) -> Path | None:
             _log_installer_event(root, kind="download_error", payload={"asset": "engine", "engine_id": engine.get("id"), "url": url, "error": str(exc)})
             return None
 
-        if dst.suffix.lower() in {".zip", ".7z"}:
+        if dst.name.endswith(".tar.gz"):
+            # The upstream release archive has a single root and a pinned digest.
+            from installer.update import extract_archive
+            extract_archive(dst, extracted_root)
+        elif dst.suffix.lower() in {".zip", ".7z"}:
             try:
                 _extract_archive(dst, extracted_root)
             except Exception as exc:
@@ -798,18 +880,25 @@ def _download_engine_variant(root: Path, engine: dict) -> Path | None:
                 return None
             source = src_dir / "source"
         # Follow upstream build guidance; choose CPU based on flags.
-        flags = _cpu_flags()
-        if "avx2" in flags:
-            target = "AVX2"
-        elif flags & {"sse4_2", "sse42"}:
-            target = "SSE42"
-        else:
-            print(tr("[installer] CPUの対応命令を確認できません。手動で対応エンジンを設定してください。",
-                     "[installer] CPU instruction support is unknown; configure a compatible engine manually."))
-            return None
+        target = build.get("target_cpu")
+        if not target:
+            flags = _cpu_flags()
+            if "avx2" in flags:
+                target = "AVX2"
+            elif flags & {"sse4_2", "sse42"}:
+                target = "SSE42"
+            else:
+                print(tr("[installer] CPUの対応命令を確認できません。手動で対応エンジンを設定してください。",
+                         "[installer] CPU instruction support is unknown; configure a compatible engine manually."))
+                return None
         edition = (build.get("edition") or "").strip() or "YANEURAOU_ENGINE_NNUE"
         make_cmd = ["make", "-C", str(source), "clean", "tournament", f"TARGET_CPU={target}", f"YANEURAOU_EDITION={edition}"]
-        if not shutil.which("clang++") and shutil.which("g++"):
+        if build.get("output"):
+            make_cmd += [f"-j{min(os.cpu_count() or 1, 4)}", f"TARGET={build['output']}",
+                         f"ENGINE_NAME={build['engine_name']}", f"EXTRA_CPPFLAGS={build['extra_cppflags']}"]
+        if _os_key() == "linux" and shutil.which("g++") and build.get("target_cpu"):
+            make_cmd.append("COMPILER=g++")
+        elif not shutil.which("clang++") and shutil.which("g++"):
             make_cmd.append("COMPILER=g++")  # the Makefile's default is clang++
         make_cmd.append("PYTHON=" + (shlex.quote(sys.executable) + " --engine-python" if is_frozen() else shlex.quote(sys.executable)))  # newer sources generate arch headers with "python", absent on Ubuntu
         print(tr("[installer] エンジンをビルドしています（時間がかかります）...", "[installer] Building engine (this may take a while)..."))
@@ -819,41 +908,65 @@ def _download_engine_variant(root: Path, engine: dict) -> Path | None:
             return None
         extracted_root.mkdir(parents=True, exist_ok=True)
         # Try to locate built binary
-        built = None
-        for p in source.rglob("YaneuraOu*"):
-            if p.is_file() and os.access(p, os.X_OK):
-                built = p
-                break
-        if built:
-            shutil.copy2(built, extracted_root / built.name)
-            if source_in_archive:
-                built.unlink()  # one engine binary under _engine_extract, next to which the eval is found
+        if output := build.get("output"):
+            built = (source / output).resolve()
+            if not built.is_file():
+                raise RuntimeError(f"Build output not found: {built}")
+            # Keep the executable next to the author's engine_name.txt.
+        else:
+            built = next((p for p in source.rglob("YaneuraOu*") if p.is_file() and os.access(p, os.X_OK)), None)
+            if built:
+                shutil.copy2(built, extracted_root / built.name)
+                if source_in_archive:
+                    built.unlink()  # one engine binary under _engine_extract, next to which the eval is found
 
-    if eval_in_archive:
-        # the evaluation file came with the engine: engines/<id>/eval/nn.bin, as for a separate download
+    if eval_meta.get("in_archive"):
         nn = next((p for p in extracted_root.rglob("nn.bin") if p.is_file()), None)
         if nn:
             eval_dir = engines_dir / "eval"
-            eval_dir.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(nn), str(eval_dir / "nn.bin"))
-            try:
-                nn.parent.rmdir()  # the archive's own eval folder, now empty
-            except OSError:
-                pass
+            eval_dir.mkdir()
+            for path in nn.parent.iterdir():
+                if path.is_file():
+                    shutil.move(str(path), str(eval_dir / path.name))
         else:
-            print(tr("[installer] 警告: ダウンロードしたファイルに評価関数（nn.bin）がありません",
-                     "[installer] WARNING: the download has no evaluation file (nn.bin)"))
-    else:
-        # download eval (best effort)
-        _download_eval_if_needed(root, engine, engines_dir)
+            print(tr("[installer] 評価関数（nn.bin）がありません。", "[installer] Evaluation file (nn.bin) is missing."))
+            return None
+    elif eval_meta and not _download_eval_if_needed(root, engine, engines_dir):
+        return None
 
-    # choose best engine exe
-    type_hint = (variant.get("engine_type_hint") or "").strip()
-    best = _choose_best_engine_exe(extracted_root if extracted_root.exists() else engines_dir, type_hint=type_hint)
+    best = _installed_engine(engines_dir, engine, variant)
     if best is None:
-        print(tr("[installer] このOS・CPUに対応するエンジンがありません。手動で対応エンジンを設定してください。",
-                 "[installer] No compatible engine for this OS/CPU; configure a compatible engine manually."))
+        print(tr("[installer] 対応するエンジンまたは評価ファイルが見つかりません。",
+                 "[installer] No compatible engine or its evaluation files are missing."))
+        return None
+    if eval_meta.get("required_files"):
+        _verify_engine(best, engines_dir / "eval")
+    # The extracted files are sufficient. Avoid keeping another 150 MB archive.
+    if url:
+        dst.unlink(missing_ok=True)
     return best
+
+
+def _installed_engine(folder: Path, engine: dict, variant: dict) -> Path | None:
+    eval_meta = engine.get("eval") or {}
+    required = eval_meta.get("required_files", ["nn.bin"] if eval_meta else [])
+    for name in required:
+        path = folder / "eval" / name
+        if not path.is_file() or path.stat().st_size == 0:
+            return None
+    return _choose_best_engine_exe(folder / "_engine_extract" if (folder / "_engine_extract").is_dir()
+                                   else folder, type_hint=variant.get("engine_type_hint", ""))
+
+
+def _verify_engine(exe: Path, evaluation: Path) -> None:
+    commands = "usi\nsetoption name Threads value 1\nsetoption name USI_Hash value 16\n"
+    commands += f"setoption name EvalDir value {evaluation}\nisready\nquit\n"
+    with external_libraries():
+        result = subprocess.run([str(exe)], input=commands, text=True, encoding="utf-8", errors="replace",
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=exe.parent,
+                                timeout=90, env=external_env())
+    if result.returncode or not {"usiok", "readyok"} <= set(result.stdout.splitlines()):
+        raise RuntimeError("USI engine did not start with the downloaded evaluation data:\n" + result.stdout[-2000:])
 
 
 def ensure_engine_config(root: Path) -> dict[str, str]:
@@ -888,10 +1001,6 @@ def ensure_engine_config(root: Path) -> dict[str, str]:
                     pass
         return env
 
-    # No engine configured.
-    manifest = load_manifest(root)
-    # only engines with a download/build for this OS (e.g. the TsuyouraOu build is Windows/Linux only)
-    engines = [e for e in manifest.get("engines") or [] if _has_os_variant(e)]
     if not sys.stdin.isatty():
         # 要件上、初回でエンジン/評価関数の同意とDLが必要。
         # 対話入力ができない場合は黙って解析無効にせず止める。
@@ -903,24 +1012,40 @@ def ensure_engine_config(root: Path) -> dict[str, str]:
         ))
 
     print(tr("\n[installer] 解析エンジン（USI）が設定されていません。", "\n[installer] USI engine is not configured."))
+    selected = select_engine(root)
+    if not selected:
+        return {}
+    cfg = {"engine_path": str(selected["SHOGI_ANALYZER_ENGINE_PATH"])}
+    if eval_dir := selected.get("SHOGI_ANALYZER_ENGINE_EVAL_DIR"):
+        cfg["engine_eval_dir"] = eval_dir
+    _save_engine_config(root, cfg)
+    return selected
+
+
+def select_engine(root: Path, *, changing: bool = False) -> dict[str, str]:
+    """Prompt for an engine without changing the active configuration."""
+    engines = [e for e in load_manifest(root).get("engines", []) if _has_os_variant(e)]
+    hint = tr("。そのまま Enter でキャンセル", "; Enter alone cancels") if changing else tr("。そのまま Enter で 1", "; Enter alone picks 1")
     # back to this menu whenever a download is declined / fails or a typed path is not found
     while True:
         if engines:
-            print(tr("[installer] ダウンロードする解析エンジンを選んでください（番号を入力して Enter。そのまま Enter で 1）:",
-                     "[installer] Choose the analysis engine to download (type a number and press Enter; Enter alone picks 1):"))
+            print(tr(f"[installer] 解析エンジンを選んでください（番号を入力して Enter{hint}）:",
+                     f"[installer] Choose an analysis engine (type a number and press Enter{hint}):"))
             for i, e in enumerate(engines, 1):
                 print(f"  {i}) {e.get('name') or e.get('id')}")
         print(tr("  m) パスを入力して手持ちのエンジンを使う", "  m) manual path"))
-        print(tr("  s) スキップ（解析なしで起動）", "  s) skip"))
+        print(tr("  s) キャンセル（現在の設定を使う）", "  s) Cancel (keep the current settings)")
+              if changing else tr("  s) スキップ（解析なしで起動）", "  s) skip"))
         try:
             choice = input("> ").strip().lower()
         except (EOFError, KeyboardInterrupt):
             choice = "s"
         if not choice:
             # クイックインストールの既定: 候補1を選ぶ（実際のDLは次の同意で確定）
-            choice = "1" if engines else "m"
+            choice = "s" if changing else "1" if engines else "m"
         if choice == "s":
-            print(tr("[installer] エンジンは未設定のままです。解析は使えません", "[installer] Engine remains unconfigured. analysis disabled"))
+            if not changing:
+                print(tr("[installer] エンジンは未設定のままです。解析は使えません", "[installer] Engine remains unconfigured. analysis disabled"))
             return {}
 
         if choice == "m":
@@ -931,12 +1056,26 @@ def ensure_engine_config(root: Path) -> dict[str, str]:
                 )).strip().strip('"')
             except (EOFError, KeyboardInterrupt):
                 manual = ""
-            if not (manual and Path(manual).exists()):
+            if not (manual and Path(manual).expanduser().is_file()):
                 if manual:
                     print(tr(f"[installer] ファイルが見つかりません: {manual}", f"[installer] File not found: {manual}"))
                 print(tr("[installer] もう一度選んでください。\n", "[installer] Please choose again.\n"))
                 continue
-            exe = Path(manual)
+            exe = Path(manual).expanduser().resolve()
+            if changing:
+                try:
+                    directory = input(tr(
+                        "評価関数フォルダーのパス（Enterで自動検出）\n> ",
+                        "Evaluation folder (Enter to detect automatically)\n> ",
+                    )).strip().strip('"')
+                except (EOFError, KeyboardInterrupt):
+                    return {}
+                if directory:
+                    evaluation = Path(directory).expanduser().resolve()
+                    if not evaluation.is_dir():
+                        print(tr("評価関数フォルダーが見つかりません。", "Evaluation folder not found."))
+                        continue
+                    return {"SHOGI_ANALYZER_ENGINE_PATH": str(exe), "SHOGI_ANALYZER_ENGINE_EVAL_DIR": str(evaluation)}
         else:
             idx = int(choice) if choice.isdigit() else 0
             if not 1 <= idx <= len(engines):
@@ -954,12 +1093,9 @@ def ensure_engine_config(root: Path) -> dict[str, str]:
 
         # Prefer eval dir under the engine folder if present.
         eval_dir = guess_eval_dir_from_exe(exe)
-        cfg = {"engine_path": str(exe)}
         env = {"SHOGI_ANALYZER_ENGINE_PATH": str(exe)}
         if eval_dir and eval_dir.exists():
-            cfg["engine_eval_dir"] = str(eval_dir)
             env["SHOGI_ANALYZER_ENGINE_EVAL_DIR"] = str(eval_dir)
-        _save_engine_config(root, cfg)
         return env
 
 

@@ -112,8 +112,8 @@ def main() -> int:
         except InstallationBusy as exc:
             print(str(exc), file=sys.stderr); return 2
         return 0
-    if args:
-        raise SystemExit("Usage: ShogiAnalyzer [--serve | --self-check]")
+    if args and args != ["--change-engines"]:
+        raise SystemExit("Usage: ShogiAnalyzer [--serve | --self-check | --change-engines]")
     from installer.run import main as installer_main
     return installer_main()
 

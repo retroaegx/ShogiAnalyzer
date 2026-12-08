@@ -438,6 +438,19 @@ def _main() -> int:
 
 
 def main() -> int:
+    if sys.argv[1:] == ["--change-engines"]:
+        if not is_frozen():
+            os.environ["PYTHONIOENCODING"] = "utf-8"
+            if not _is_running_in_venv():
+                return _rerun_in_venv(_ensure_venv())
+            for stream in (sys.stdout, sys.stderr):
+                if not stream.isatty():
+                    stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+            if not ensure_requirements(repo_root()):
+                return 2
+        from installer.change_engines import change_engines
+        return change_engines()
+
     try:
         with installation_lock(installation_root(), shared=True):
             return _main()

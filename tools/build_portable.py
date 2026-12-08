@@ -67,6 +67,14 @@ def main() -> None:
         start.write_text('#!/bin/sh\ncd -- "$(dirname -- "$0")" || exit 1\nexec ./ShogiAnalyzer\n', encoding='utf-8')
         start.chmod(0o755)
     write_launchers(folder, sys.platform)
+    change_launchers = ["ChangeEngines.bat"] if sys.platform == "win32" else ["ChangeEngines.sh"]
+    if sys.platform == "darwin":
+        change_launchers.append("ChangeEngines.command")
+    for name in change_launchers:
+        path = folder / name
+        payload = (ROOT / name).read_text(encoding="utf-8")
+        path.write_text(payload, encoding="utf-8", newline="\r\n" if sys.platform == "win32" else "\n")
+        path.chmod(0o755)
     build_info = {'version': (ROOT/'VERSION').read_text().strip(),
         'commit': subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         'worktree_dirty': bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip()),

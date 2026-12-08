@@ -1,7 +1,7 @@
 # ShogiAnalyzer
 
 自分の PC を将棋の検討サーバーにするアプリです。  
-PC で起動しておけば、同じ PC のブラウザやスマートフォン、出先からでも、棋譜の整理と解析エンジン（AobaNNUE、やねうら王 + つようら王11mini／水匠5）による検討ができます。
+PC で起動しておけば、同じ PC のブラウザやスマートフォン、出先からでも、棋譜の整理と解析エンジン（AobaNNUE、やねうら王 + つようら王11mini／水匠5、NAGISA V4）による検討ができます。
 
 - 盤面操作・分岐つき棋譜・KIF / KI2 / USI の読み込みと書き出し
 - 常時解析（候補手の矢印・評価値・読み筋）と全解析（評価値グラフ）
@@ -31,11 +31,16 @@ Web画面の文字はOSにあるフォントで表示します。画像共有用
 | AobaNNUE 評価関数 (nn.bin) | 評価関数 | 配布元に明記なし | https://github.com/yssaya/AobaNNUE/releases/tag/v1.1 |
 | やねうら王 | 解析エンジン | GPLv3 | https://github.com/yaneurao/YaneuraOu |
 | 水匠5 (nn.bin) | 評価関数 | 配布元に明記なし | https://github.com/yaneurao/YaneuraOu/releases/tag/suisho5 |
+| NAGISA V4（nagisa / keinoda、やねうら王ベース） | 解析エンジン | GPLv3 | https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4 |
+| NAGISA_V4（nagisa / keinoda） | 評価データ（nn.bin・progress.bin） | 作者の利用条件 | https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4 |
 | cloudflared | 外部公開用トンネル（Quick Tunnel） | Apache License 2.0 | https://github.com/cloudflare/cloudflared |
 
 - ShogiAnalyzer本体はMITで提供します。エンジンは別のプログラムとしてUSI（標準入出力）で通信する構成で、エンジン側のGPL等の条件はそのまま適用されます。
 - cloudflaredも別のプログラムとして起動します。cloudflaredの利用・再配布は、配布元のライセンスとCloudflareの利用規約に従ってください。
 - エンジンを同梱して再配布する場合は、そのエンジンについて GPLv3 の表記（ライセンス全文の添付とソースコードの入手方法の明示）が必要です。評価関数は各配布元の利用条件に従ってください。
+
+**NAGISA V4のクレジット**　原作者は **nagisa（GitHub: keinoda）**、元データ名は **NAGISA_V4** です。エンジンはやねうら王をベースにしており、対応ソースは作者のリリース添付 `NAGISA_V4-source-20261030-tournament.tar.gz` です。ShogiAnalyzerは評価データを無改変で作者の配布元から取得します。個人の対局・解析・研究・大会参加に利用できます。未改変データの再配布は禁止です。改変データを再配布する場合は、原作者名・元データ名・配布元URL・変更内容を記載し、同じ条件を引き継いだうえで無償・非商用で配布できます。商用利用など許諾範囲外の利用には作者の事前許可が必要です。[配布元・利用条件](https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4)
+
 
 ---
 
@@ -103,6 +108,9 @@ cd ShogiAnalyzer
 | やねうら王＋つようら王11mini | 実行ファイルを取得 | ソースからビルド | 自動導入対象外 |
 | AobaNNUE v1.1 | 実行ファイルを取得 | ソースからビルド | 自動導入対象外 |
 | やねうら王v8.30＋水匠5 | 実行ファイルを取得 | ソースからビルド | Mac用の配布物を取得 |
+| NAGISA V4 | 公式バイナリを取得（AVX2以上） | 公式バイナリを取得（AVX2以上、Ubuntu 24.04相当以降）。古いglibc環境では手元でビルド | 作者の対応ソースから手元でビルド（Intel／Apple Silicon） |
+
+NAGISA V4の取得量は約149 MBです。対応CPUではAVX-512版を優先します。Macでビルドする前に、ターミナルで `xcode-select --install` を実行し、Command Line Toolsを入れてください。古いglibc環境のLinuxでビルドする場合は `make` とC++コンパイラーが必要です（Ubuntuでは `sudo apt install build-essential`）。ネイティブ配布版ではビルド時に同梱Pythonを使います。
 
 Macにもやねうら王v8.30の自動取得設定があります。取得した配布物にOS・CPU対応の実行ファイルが見つからない場合は、手持ちの対応USIエンジンを手動設定してください。Macの初期OS環境での導入操作は未検証です。
 
@@ -284,11 +292,13 @@ Cloudflare ダッシュボード →「Zero Trust」→「Access」→「アプ�
 
 ## 6. 解析エンジン・評価関数を変える
 
-- 初回起動時に、解析エンジンを選んで自動で用意します（Enter で 1 を選びます）。
-  1. AobaNNUE（エンジンと評価関数。CPU に合ったものを自動選択。Linux では同梱のソースからビルド）
-  2. やねうら王（CPU に合ったものを自動選択）と水匠5 の評価関数
-- 初回起動後の `.env` には、使っているエンジンと評価関数のパスが書き込まれています。
-- 別のエンジンを使うときは、`.env` の `SHOGI_ANALYZER_ENGINE_PATH` を exe のパスに、`SHOGI_ANALYZER_ENGINE_EVAL_DIR` を評価関数のフォルダに書き換えて再起動します（評価関数のフォルダを空にすると exe の近くの `eval` を探して書き込み直します）。
+1. ShogiAnalyzerを終了します。
+2. Windowsは `ChangeEngines.bat`、Linuxは `./ChangeEngines.sh`、Macは `ChangeEngines.command` を開きます。Macのターミナルからは `./ChangeEngines.sh` も使えます。
+3. 初回起動時と同じ一覧からエンジンと評価関数の組み合わせを選び、配布元の条件に同意して取得します。導入済みの組み合わせは再利用できます。手元のエンジンを指定する場合は `m` を選び、実行ファイルと評価関数フォルダーを指定します。
+4. 保存の表示を確認してからShogiAnalyzerを起動します。変更は `.env` に反映されます。
+
+手動で設定する場合は `.env` の `SHOGI_ANALYZER_ENGINE_PATH` と `SHOGI_ANALYZER_ENGINE_EVAL_DIR` を編集して再起動します。OSの環境変数でこれらの値または `SHOGI_ANALYZER_ENGINE_CMD` を指定している場合は、OS側の設定を変更してください。
+
 - スレッド数・ハッシュなどは画面の「解析」の ⚙（エンジン設定）から変更します。ハッシュの上限は搭載メモリの半分、スレッド数の上限は論理 CPU 数です。
 
 ## 7. データの保存場所

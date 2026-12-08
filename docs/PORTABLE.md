@@ -21,7 +21,7 @@ tar.gzを展開したShogiAnalyzerフォルダーをターミナルで開き、`
 
 ## エンジンの対応と初回設定
 
-Windows/Linuxの自動導入設定は、やねうら王＋つようら王11mini、AobaNNUE、やねうら王v8.30＋水匠5です。Macの自動取得設定は、やねうら王v8.30＋水匠5です。Macでこの配布物を利用するために、Python・Homebrew・Xcodeを導入する必要はありません。エンジン配布物にOS・CPU対応の実行ファイルが見つからない場合は、対応USIエンジンを手動設定してください。Macの初期OS環境での導入操作は未検証です。
+Windows/Linuxでは、やねうら王＋つようら王11mini、AobaNNUE、やねうら王v8.30＋水匠5、NAGISA V4を選べます。Macでは、やねうら王v8.30＋水匠5のMac用バイナリを取得するか、NAGISA V4を作者の対応ソースからビルドできます。NAGISA V4のMacでのビルドにはCommand Line Tools（`xcode-select --install`）、古いglibc環境のLinuxではmake・C++コンパイラーが必要です。ネイティブ版のPythonは同梱されています。NAGISA V4の評価データの条件は[作者の配布ページ](https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4)を確認してください。
 
 1. 初回起動でパスワード保護の有効/無効を選び、Enterを押します。外部公開ではy、このPCだけで使う場合はnでも利用できます。
 2. 表示されたエンジン名を確認して番号を入力し、Enterを押します。番号はOSによって異なります。手動指定はm、解析なしで起動する場合はsです。
@@ -55,3 +55,7 @@ Windows版をビルド・再配布する環境には、再配布権を持つVisu
 同梱物の著作権・ライセンス・対応ソース・差し替え方法は、配布物のTHIRD_PARTY.txtを参照してください。開発テストには別途tests/requirements.txtを使います。
 
 Windows版に含むMicrosoft製ランタイムにはMicrosoftの条件が適用されます。利用・再配布する場合はTHIRD_PARTY.txtの「Windowsの実行環境」と、そこに記載した付属条件を確認し、同意したうえで利用・再配布してください。これらの条件はMicrosoft製コードに対するもので、ShogiAnalyzer本体のMITライセンスを変更しません。
+
+## エンジンと評価関数をあとから変える
+
+アプリを終了してから、Windowsでは `ChangeEngines.bat`、Linuxでは `./ChangeEngines.sh`、Macでは `ChangeEngines.command` を起動します。初回と同じメニューで組み合わせを選んで保存し、ShogiAnalyzerを起動してください。

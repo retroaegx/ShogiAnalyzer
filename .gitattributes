@@ -1,3 +1,6 @@
 /Update.sh text eol=lf
 /Update.command text eol=lf
 /Update.bat text eol=crlf
+/ChangeEngines.sh text eol=lf
+/ChangeEngines.command text eol=lf
+/ChangeEngines.bat text eol=crlf

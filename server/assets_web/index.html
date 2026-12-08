@@ -111,7 +111,13 @@
           <button id="flipBtn" class="nav-btn flip-btn" type="button" title="盤を反転（先手・後手の向きを入れ替え） (F)" aria-label="盤を反転"><svg aria-hidden="true" class="ico"><use href="/icons/ui.svg#i-flipboard"/></svg><span>反転</span></button>
           <!-- phone: always-visible analysis summary -->
           <div class="mini-eval" id="miniEval">
-            <button id="miniOnOff" class="mini-onoff" type="button" aria-label="常時解析 ON/OFF"><i></i><span>解析</span><b>OFF</b></button>
+            <button id="miniOnOff" class="analysis-switch analysis-switch--compact" type="button" role="switch" aria-label="常時解析" aria-checked="false" disabled>
+              <span aria-hidden="true">解析</span>
+              <span class="analysis-switch__track" aria-hidden="true">
+                <span class="analysis-switch__off">OFF</span>
+                <span class="analysis-switch__on">ON</span>
+              </span>
+            </button>
             <span class="mini-score" id="miniScore">±0</span>
             <span class="mini-depth" id="miniDepth" title="深さ/選択的深さ"></span>
             <span class="mini-verdict" id="miniVerdict"></span>
@@ -128,12 +134,13 @@
               <h2>解析<span class="en">ANALYSIS</span></h2>
               <button id="engineSettingsBtn" class="icon-btn gear" type="button" title="エンジン設定（スレッド数・ハッシュなど）" aria-label="エンジン設定"><svg aria-hidden="true" class="ico"><use href="/icons/ui.svg#i-gear"/></svg></button>
             </div>
-            <div class="onoff-wrap">
-              <span class="onoff-label">常時解析</span>
-              <div class="onoff" id="analysisOnOff" role="group" aria-label="常時解析 ON/OFF (Space)">
-                <button type="button" data-v="on">ON</button><button type="button" data-v="off">OFF</button>
-              </div>
-            </div>
+            <button id="analysisOnOff" class="analysis-switch" type="button" role="switch" aria-label="常時解析" aria-checked="false" aria-keyshortcuts="Space" title="常時解析を切り替え (Space)" disabled>
+              <span aria-hidden="true">常時解析</span>
+              <span class="analysis-switch__track" aria-hidden="true">
+                <span class="analysis-switch__off">OFF</span>
+                <span class="analysis-switch__on">ON</span>
+              </span>
+            </button>
           </header>
           <div class="analysis-ctl">
             <span class="ctl-label">候補手</span>

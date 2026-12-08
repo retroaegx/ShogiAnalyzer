@@ -650,25 +650,10 @@ button:disabled { cursor: not-allowed; opacity: 0.4; }
 .icon-btn.gear .ico { width: 17px; height: 17px; transition: transform .4s; }
 .icon-btn.gear:hover:not(:disabled) .ico { transform: rotate(60deg); }
 
-/* ON / OFF buttons */
-.onoff-wrap { display: flex; align-items: center; gap: 10px; }
-.onoff-label { font-family: var(--font-kifu); font-size: 14px; font-weight: 700; letter-spacing: .1em; color: var(--muted); white-space: nowrap; }
-
 /* while 全解析 runs the kifu is read-only */
 body.batch-lock .mv, body.batch-lock .chip, body.batch-lock .graph, body.batch-lock .pv { cursor: not-allowed; }
 body.batch-lock .mv:not(.cur):hover { background: transparent; color: var(--muted); }
 body.batch-lock .board-grid, body.batch-lock .board-grid .sq.mine { cursor: not-allowed; }
-.onoff { display: inline-flex; padding: 3px; gap: 3px; border-radius: 11px; background: var(--bg); border: 1px solid var(--line); }
-.onoff button {
-  min-width: 54px; height: 30px; padding: 0 12px;
-  border: 0; border-radius: 8px;
-  background: transparent; color: var(--faint);
-  font-family: var(--font-num); font-size: 15px; font-weight: 700; letter-spacing: .12em;
-  transition: background .15s, color .15s, box-shadow .15s;
-}
-.onoff button:hover:not(:disabled):not(.active) { color: var(--text); background: var(--surface-2); }
-.onoff button[data-v="on"].active { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 1px rgba(var(--acc-rgb), .5), 0 4px 14px -4px rgba(var(--acc-rgb), .7); }
-.onoff button[data-v="off"].active { background: var(--surface-3); color: var(--text); }
 
 .analysis-ctl { display: flex; align-items: center; gap: 10px; padding: 0 14px 12px; }
 .ctl-label { font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: .06em; }

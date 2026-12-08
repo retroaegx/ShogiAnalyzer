@@ -131,6 +131,170 @@
           }
         }
       ]
+    },
+    {
+      "id": "nagisa_v4",
+      "name": "NAGISA V4 (engine + eval)",
+      "author": "nagisa (GitHub: keinoda); based on YaneuraOu",
+      "license": "GPLv3",
+      "license_url": "https://github.com/keinoda/YaneuraOu/blob/nagisa-v4/LICENSE",
+      "terms_url": "https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4",
+      "eval": {
+        "id": "nagisa_v4_eval",
+        "name": "NAGISA_V4 (nn.bin + progress.bin + eval_options.txt)",
+        "author": "nagisa (GitHub: keinoda)",
+        "license": "NAGISA V4 release terms (unmodified data may not be redistributed)",
+        "license_url": "https://github.com/keinoda/YaneuraOu/releases/tag/nagisa-v4",
+        "in_archive": true,
+        "required_files": [
+          "nn.bin",
+          "progress.bin",
+          "eval_options.txt"
+        ]
+      },
+      "platforms": [
+        {
+          "os": "windows",
+          "arch": "amd64",
+          "url": "https://github.com/keinoda/YaneuraOu/releases/download/nagisa-v4/NAGISA_V4-Windows-AVX512.zip",
+          "sha256": "7809513abf5e5221e69bc9ef704dd5292106e5e31a739f2c103990ba53e93499",
+          "engine_type_hint": "NAGISA_V4",
+          "cpu_flags": [
+            "avx2",
+            "bmi1",
+            "bmi2",
+            "popcnt",
+            "avx512f",
+            "avx512bw",
+            "avx512cd",
+            "avx512dq",
+            "avx512vl",
+            "fma"
+          ]
+        },
+        {
+          "os": "windows",
+          "arch": "amd64",
+          "url": "https://github.com/keinoda/YaneuraOu/releases/download/nagisa-v4/NAGISA_V4-Windows-AVX2.zip",
+          "sha256": "640d2154d58f9f16579e616d590228d4a20d31236816345a926ccaabc37f30db",
+          "engine_type_hint": "NAGISA_V4",
+          "cpu_flags": [
+            "avx2",
+            "bmi1",
+            "bmi2",
+            "popcnt"
+          ]
+        },
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "url": "https://github.com/keinoda/YaneuraOu/releases/download/nagisa-v4/NAGISA_V4-Linux-AVX512.tar.gz",
+          "sha256": "6736dee65c02aed0a955e00c785cd7df5450068f524944d2619dc0a88f110d9e",
+          "engine_type_hint": "NAGISA_V4",
+          "cpu_flags": [
+            "avx2",
+            "bmi1",
+            "bmi2",
+            "popcnt",
+            "avx512f",
+            "avx512bw",
+            "avx512cd",
+            "avx512dq",
+            "avx512vl",
+            "fma"
+          ],
+          "glibc_min": "2.39"
+        },
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "url": "https://github.com/keinoda/YaneuraOu/releases/download/nagisa-v4/NAGISA_V4-Linux-AVX2.tar.gz",
+          "sha256": "43aa11f2ac16da77d399c126519755cdfca9a768a9741bd2b002f00029030c81",
+          "engine_type_hint": "NAGISA_V4",
+          "cpu_flags": [
+            "avx2",
+            "bmi1",
+            "bmi2",
+            "popcnt"
+          ],
+          "glibc_min": "2.39"
+        },
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "url": "https://github.com/keinoda/YaneuraOu/releases/download/nagisa-v4/NAGISA_V4-source-20261030-tournament.tar.gz",
+          "sha256": "95afa6795c1c2531e2963b5ef7ec805edba0c8a458afbc4e30ff28e3c1fb55d9",
+          "engine_type_hint": "NAGISA_V4",
+          "cpu_flags": [
+            "avx2",
+            "bmi1",
+            "bmi2",
+            "popcnt"
+          ],
+          "build": {
+            "source_dir": "NAGISA_V4/source",
+            "edition": "YANEURAOU_ENGINE_SFNN_halfkahm2_2304_15_64_progress8",
+            "output": "../NAGISA_V4",
+            "engine_name": "NAGISA_V4",
+            "extra_cppflags": "-DHASH_KEY_BITS=128 -DTT_CLUSTER_SIZE=4 -DUSE_LAZY_EVALUATE -DUSE_FINNY_TABLES -DUSE_FINNY_RESET",
+            "target_cpu": "AVX2"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "url": "https://github.com/keinoda/YaneuraOu/releases/download/nagisa-v4/NAGISA_V4-source-20261030-tournament.tar.gz",
+          "sha256": "95afa6795c1c2531e2963b5ef7ec805edba0c8a458afbc4e30ff28e3c1fb55d9",
+          "engine_type_hint": "NAGISA_V4",
+          "cpu_flags": [
+            "avx2",
+            "bmi1",
+            "bmi2",
+            "popcnt"
+          ],
+          "build": {
+            "source_dir": "NAGISA_V4/source",
+            "edition": "YANEURAOU_ENGINE_SFNN_halfkahm2_2304_15_64_progress8",
+            "output": "../NAGISA_V4",
+            "engine_name": "NAGISA_V4",
+            "extra_cppflags": "-DHASH_KEY_BITS=128 -DTT_CLUSTER_SIZE=4 -DUSE_LAZY_EVALUATE -DUSE_FINNY_TABLES -DUSE_FINNY_RESET",
+            "target_cpu": "APPLEAVX2"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "url": "https://github.com/keinoda/YaneuraOu/releases/download/nagisa-v4/NAGISA_V4-source-20261030-tournament.tar.gz",
+          "sha256": "95afa6795c1c2531e2963b5ef7ec805edba0c8a458afbc4e30ff28e3c1fb55d9",
+          "engine_type_hint": "NAGISA_V4",
+          "cpu_flags": [
+            "sse42"
+          ],
+          "build": {
+            "source_dir": "NAGISA_V4/source",
+            "edition": "YANEURAOU_ENGINE_SFNN_halfkahm2_2304_15_64_progress8",
+            "output": "../NAGISA_V4",
+            "engine_name": "NAGISA_V4",
+            "extra_cppflags": "-DHASH_KEY_BITS=128 -DTT_CLUSTER_SIZE=4 -DUSE_LAZY_EVALUATE -DUSE_FINNY_TABLES -DUSE_FINNY_RESET",
+            "target_cpu": "APPLESSE42"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "url": "https://github.com/keinoda/YaneuraOu/releases/download/nagisa-v4/NAGISA_V4-source-20261030-tournament.tar.gz",
+          "sha256": "95afa6795c1c2531e2963b5ef7ec805edba0c8a458afbc4e30ff28e3c1fb55d9",
+          "engine_type_hint": "NAGISA_V4",
+          "build": {
+            "source_dir": "NAGISA_V4/source",
+            "edition": "YANEURAOU_ENGINE_SFNN_halfkahm2_2304_15_64_progress8",
+            "output": "../NAGISA_V4",
+            "engine_name": "NAGISA_V4",
+            "extra_cppflags": "-DHASH_KEY_BITS=128 -DTT_CLUSTER_SIZE=4 -DUSE_LAZY_EVALUATE -DUSE_FINNY_TABLES -DUSE_FINNY_RESET",
+            "target_cpu": "APPLEM1"
+          }
+        }
+      ]
     }
   ],
   "evals": [

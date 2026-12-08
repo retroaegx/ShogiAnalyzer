@@ -286,6 +286,8 @@ class AnalysisService:
             raw = json.loads(self._overrides_path().read_text(encoding="utf-8"))
         except Exception:
             return {}
+        if isinstance(raw, dict) and raw.get("engine") not in (None, self._engine_label()):
+            return {}
         values = raw.get("values") if isinstance(raw, dict) else None
         return dict(values) if isinstance(values, dict) else {}
 

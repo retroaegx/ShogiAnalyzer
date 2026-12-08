@@ -894,8 +894,10 @@ def _prepare_engine(root: Path, engine: dict, variant: dict, engines_dir: Path) 
         edition = (build.get("edition") or "").strip() or "YANEURAOU_ENGINE_NNUE"
         make_cmd = ["make", "-C", str(source), "clean", "tournament", f"TARGET_CPU={target}", f"YANEURAOU_EDITION={edition}"]
         if build.get("output"):
-            make_cmd += [f"-j{min(os.cpu_count() or 1, 4)}", f"TARGET={build['output']}",
-                         f"ENGINE_NAME={build['engine_name']}", f"EXTRA_CPPFLAGS={build['extra_cppflags']}"]
+            make_cmd += [f"-j{min(os.cpu_count() or 1, 4)}", f"TARGET={build['output']}"]
+        for key, variable in (("engine_name", "ENGINE_NAME"), ("extra_cppflags", "EXTRA_CPPFLAGS")):
+            if value := build.get(key):
+                make_cmd.append(f"{variable}={value}")
         if _os_key() == "linux" and shutil.which("g++") and build.get("target_cpu"):
             make_cmd.append("COMPILER=g++")
         elif not shutil.which("clang++") and shutil.which("g++"):
@@ -939,7 +941,7 @@ def _prepare_engine(root: Path, engine: dict, variant: dict, engines_dir: Path) 
         print(tr("[installer] 対応するエンジンまたは評価ファイルが見つかりません。",
                  "[installer] No compatible engine or its evaluation files are missing."))
         return None
-    if eval_meta.get("required_files"):
+    if eval_meta.get("required_files") or (_os_key() == "darwin" and eval_meta):
         _verify_engine(best, engines_dir / "eval")
     # The extracted files are sufficient. Avoid keeping another 150 MB archive.
     if url:

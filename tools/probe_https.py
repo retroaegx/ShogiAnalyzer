@@ -1,8 +1,10 @@
 """Exercise the packaged downloader without accepting engine terms or fetching engines."""
 import argparse
+import os
 import json
 from pathlib import Path
 import ssl
+import subprocess
 import sys
 import tempfile
 import time
@@ -14,7 +16,8 @@ if not getattr(sys,'frozen',False):
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 from https_client import create_https_context, verified_urlopen
-from installer.installer_lib import _download
+from installer.installer_lib import _download, ensure_cloudflared, repo_root
+from external_process import external_env
 from server.app.services.update_checker import _latest_release
 
 
@@ -60,6 +63,16 @@ def main():
             _download('https://raw.githubusercontent.com/python/cpython/v3.12.10/LICENSE',target)
             assert b'PYTHON SOFTWARE FOUNDATION LICENSE' in target.read_bytes()
             report['checks']['real_download_bytes']=target.stat().st_size
+        if sys.platform == "darwin":
+            with tempfile.TemporaryDirectory(prefix="shogi-cloudflared-") as directory:
+                # This is a process-local data directory; no tunnel or login is needed.
+                os.environ["SHOGI_ANALYZER_HOME"] = directory
+                executable = ensure_cloudflared(repo_root())
+                assert executable is not None, "Could not install macOS cloudflared"
+                result = subprocess.run([str(executable), "--version"], env=external_env(),
+                                        capture_output=True, text=True, check=True, timeout=30)
+                assert "cloudflared version" in result.stdout
+                report["checks"]["macos_cloudflared"] = result.stdout.strip()
         try:
             release=_latest_release('retroaegx/ShogiAnalyzer')
             assert release.get('tag_name')

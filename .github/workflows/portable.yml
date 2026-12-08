@@ -61,6 +61,15 @@ jobs:
       - run: python tools/smoke_portable.py dist/portable/app/ShogiAnalyzer/${{ matrix.executable }}
       - name: Install NAGISA V4 and analyze through the packaged engine changer
         run: python tools/smoke_change_engines.py dist/portable/app/ShogiAnalyzer/${{ matrix.executable }}
+      - name: Install TsuyouraOu 11 mini and analyze on macOS
+        if: runner.os == 'macOS'
+        run: python tools/smoke_change_engines.py dist/portable/app/ShogiAnalyzer/${{ matrix.executable }} --engine tuyouraou11mini_v990
+      - name: Install AobaNNUE and analyze on macOS
+        if: runner.os == 'macOS' && !cancelled()
+        run: python tools/smoke_change_engines.py dist/portable/app/ShogiAnalyzer/${{ matrix.executable }} --engine aobannue_v11
+      - name: Install Suisho5 and analyze on macOS
+        if: runner.os == 'macOS' && !cancelled()
+        run: python tools/smoke_change_engines.py dist/portable/app/ShogiAnalyzer/${{ matrix.executable }} --engine yaneuraou_v830git
       - run: python tools/smoke_updater.py dist/portable/app/ShogiAnalyzer/${{ matrix.executable }} --online-launcher
       - run: ./dist/portable/app/ShogiAnalyzer/${{ matrix.executable }} --engine-python tools/probe_https.py --output dist/portable/https-probe.json
       - uses: actions/upload-artifact@v4

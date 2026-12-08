@@ -6,8 +6,10 @@ from pathlib import Path
 from websockets.sync.client import connect
 import socket
 import shlex
+import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.request
@@ -23,6 +25,10 @@ def main():
         env = {k:v for k,v in os.environ.items() if not k.startswith(('SHOGI_ANALYZER_', 'PYTHON'))}
         empty_bin = Path(temp) / 'empty-bin'
         empty_bin.mkdir()
+        launcher = [str(exe)]
+        if sys.platform == 'darwin':
+            (empty_bin / 'dirname').symlink_to(shutil.which('dirname'))
+            launcher = [str(exe.with_name('Start.command'))]
         env['PATH'] = os.path.join(env.get('SystemRoot', 'C:/Windows'), 'System32') if os.name == 'nt' else str(empty_bin)
         env.update(SHOGI_ANALYZER_HOME=temp, SHOGI_ANALYZER_PASSWORD='FALSE', SHOGI_ANALYZER_TUNNEL='FALSE', SHOGI_ANALYZER_UPDATE_CHECK='FALSE')
         # A frozen Windows child ignores PYTHONIOENCODING and used to emit cp932
@@ -44,7 +50,7 @@ def main():
         argv = [str(exe), '--engine-python', str(peer)]
         env['SHOGI_ANALYZER_ENGINE_CMD'] = subprocess.list2cmdline(argv) if os.name == 'nt' else shlex.join(argv)
         with open(Path(temp) / 'server.log', 'w+', encoding='utf-8') as log:
-            proc = subprocess.Popen([str(exe)], env=env, cwd=temp, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == 'nt' else 0)
+            proc = subprocess.Popen(launcher, env=env, cwd=temp, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == 'nt' else 0)
             try:
                 url = 'http://127.0.0.1:' + env['SHOGI_ANALYZER_PORT']
                 for attempt in range(150):

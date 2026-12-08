@@ -177,10 +177,15 @@
       "license": "GPLv3",
       "license_url": "https://github.com/yaneurao/YaneuraOu/blob/master/LICENSE",
       "terms_url": "https://yaneurao.fanbox.cc/posts/12761272",
-      "license_note": "The engine build for this evaluation file is distributed from the author's announcement (Windows 64bit only); on Linux it is built from the official source.",
+      "license_note": "The Windows engine is distributed from the author's announcement. Linux and macOS build from the official source.",
       "eval": {
         "id": "tuyouraou11mini",
-        "name": "TsuyouraOu 11 mini (nn.bin + progress.bin)"
+        "name": "TsuyouraOu 11 mini (nn.bin + progress.bin)",
+        "required_files": [
+          "nn.bin",
+          "progress.bin",
+          "eval_options.txt"
+        ]
       },
       "platforms": [
         {
@@ -202,6 +207,60 @@
           "build": {
             "source_dir": "YaneuraOu-c1b80eaa09fe13d5f12b1599d1ae4d53c224de30/source",
             "edition": "YANEURAOU_ENGINE_SFNN_ka2_4096_8_64_progress8"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "url": "https://github.com/yaneurao/YaneuraOu/archive/c1b80eaa09fe13d5f12b1599d1ae4d53c224de30.zip",
+          "filename": "YaneuraOu-c1b80eaa.zip",
+          "sha256": "5acbb5e1160bbad09497058d51f44a683d95cae7d32e0498cf8766536119c7b7",
+          "extract_dir_hint": "yaneuraou-v990-tuyo11",
+          "engine_type_hint": "",
+          "build": {
+            "source_dir": "YaneuraOu-c1b80eaa09fe13d5f12b1599d1ae4d53c224de30/source",
+            "edition": "YANEURAOU_ENGINE_SFNN_ka2_4096_8_64_progress8",
+            "target_cpu": "APPLEAVX2",
+            "output": "../YaneuraOu"
+          },
+          "cpu_flags": [
+            "avx2",
+            "bmi1",
+            "bmi2",
+            "popcnt"
+          ]
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "url": "https://github.com/yaneurao/YaneuraOu/archive/c1b80eaa09fe13d5f12b1599d1ae4d53c224de30.zip",
+          "filename": "YaneuraOu-c1b80eaa.zip",
+          "sha256": "5acbb5e1160bbad09497058d51f44a683d95cae7d32e0498cf8766536119c7b7",
+          "extract_dir_hint": "yaneuraou-v990-tuyo11",
+          "engine_type_hint": "",
+          "build": {
+            "source_dir": "YaneuraOu-c1b80eaa09fe13d5f12b1599d1ae4d53c224de30/source",
+            "edition": "YANEURAOU_ENGINE_SFNN_ka2_4096_8_64_progress8",
+            "target_cpu": "APPLESSE42",
+            "output": "../YaneuraOu"
+          },
+          "cpu_flags": [
+            "sse42"
+          ]
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "url": "https://github.com/yaneurao/YaneuraOu/archive/c1b80eaa09fe13d5f12b1599d1ae4d53c224de30.zip",
+          "filename": "YaneuraOu-c1b80eaa.zip",
+          "sha256": "5acbb5e1160bbad09497058d51f44a683d95cae7d32e0498cf8766536119c7b7",
+          "extract_dir_hint": "yaneuraou-v990-tuyo11",
+          "engine_type_hint": "",
+          "build": {
+            "source_dir": "YaneuraOu-c1b80eaa09fe13d5f12b1599d1ae4d53c224de30/source",
+            "edition": "YANEURAOU_ENGINE_SFNN_ka2_4096_8_64_progress8",
+            "target_cpu": "APPLEM1",
+            "output": "../YaneuraOu"
           }
         }
       ]
@@ -240,6 +299,60 @@
           "build": {
             "source_dir": "AobaNNUE/source",
             "edition": "YANEURAOU_ENGINE_NNUE_HALFKP_768X2_16_64"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "url": "https://drive.usercontent.google.com/download?id=1bf7GGGM8vM8kQ_icAwbiR7IM6uH3BJ4u&export=download&confirm=t",
+          "filename": "20260103AobaNNUE.zip",
+          "sha256": "83d4798d7461e29e95ba1700f4f5bf10e670b360ab1004102e21b913c22ed979",
+          "extract_dir_hint": "aobannue_v11",
+          "engine_type_hint": "",
+          "build": {
+            "source_dir": "AobaNNUE/source",
+            "edition": "YANEURAOU_ENGINE_NNUE_HALFKP_768X2_16_64",
+            "target_cpu": "APPLEAVX2",
+            "output": "../YaneuraOu"
+          },
+          "cpu_flags": [
+            "avx2",
+            "bmi1",
+            "bmi2",
+            "popcnt"
+          ]
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "url": "https://drive.usercontent.google.com/download?id=1bf7GGGM8vM8kQ_icAwbiR7IM6uH3BJ4u&export=download&confirm=t",
+          "filename": "20260103AobaNNUE.zip",
+          "sha256": "83d4798d7461e29e95ba1700f4f5bf10e670b360ab1004102e21b913c22ed979",
+          "extract_dir_hint": "aobannue_v11",
+          "engine_type_hint": "",
+          "build": {
+            "source_dir": "AobaNNUE/source",
+            "edition": "YANEURAOU_ENGINE_NNUE_HALFKP_768X2_16_64",
+            "target_cpu": "APPLESSE42",
+            "output": "../YaneuraOu"
+          },
+          "cpu_flags": [
+            "sse42"
+          ]
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "url": "https://drive.usercontent.google.com/download?id=1bf7GGGM8vM8kQ_icAwbiR7IM6uH3BJ4u&export=download&confirm=t",
+          "filename": "20260103AobaNNUE.zip",
+          "sha256": "83d4798d7461e29e95ba1700f4f5bf10e670b360ab1004102e21b913c22ed979",
+          "extract_dir_hint": "aobannue_v11",
+          "engine_type_hint": "",
+          "build": {
+            "source_dir": "AobaNNUE/source",
+            "edition": "YANEURAOU_ENGINE_NNUE_HALFKP_768X2_16_64",
+            "target_cpu": "APPLEM1",
+            "output": "../YaneuraOu"
           }
         }
       ]

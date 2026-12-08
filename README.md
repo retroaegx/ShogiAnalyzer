@@ -97,7 +97,7 @@ cd ShogiAnalyzer
 2. ダウンロードしたファイルを展開し、`ShogiAnalyzer`フォルダーの`Start.command`をダブルクリックします。
 3. 開いたターミナルで「[初回設定](#first-run-setup)」を行います。
 
-ネイティブ版ではPython・Homebrew・Xcodeの導入は不要です。アプリは署名・公証していません。起動がOSに止められた場合は、取得元を確認のうえ[Appleの案内](https://support.apple.com/ja-jp/guide/mac-help/mh40616/mac)に従ってください。
+ネイティブ版ではPython・Homebrew・Xcode本体の導入は不要です。ソースからエンジンをビルドするときはCommand Line Toolsを使います。アプリは署名・公証していません。起動がOSに止められた場合は、取得元を確認のうえ[Appleの案内](https://support.apple.com/ja-jp/guide/mac-help/mh40616/mac)に従ってください。
 
 ### 自動導入できるエンジン
 
@@ -106,13 +106,13 @@ cd ShogiAnalyzer
 | エンジン・評価関数 | Windows x64 | Linux x64 | Mac Intel／Apple Silicon |
 |---|---|---|---|
 | NAGISA V4 | 公式バイナリを取得（AVX2以上） | 公式バイナリを取得（AVX2以上、Ubuntu 24.04相当以降）。古いglibc環境では手元でビルド | 作者の対応ソースから手元でビルド（Intel／Apple Silicon） |
-| やねうら王＋つようら王11mini | 実行ファイルを取得 | ソースからビルド | 自動導入対象外 |
-| AobaNNUE v1.1 | 実行ファイルを取得 | ソースからビルド | 自動導入対象外 |
+| やねうら王＋つようら王11mini | 実行ファイルを取得 | ソースからビルド | ソースからビルド |
+| AobaNNUE v1.1 | 実行ファイルを取得 | ソースからビルド | ソースからビルド |
 | やねうら王v8.30＋水匠5 | 実行ファイルを取得 | ソースからビルド | Mac用の配布物を取得 |
 
-NAGISA V4の取得量は約149 MBです。対応CPUではAVX-512版を優先します。Macでビルドする前に、ターミナルで `xcode-select --install` を実行し、Command Line Toolsを入れてください。古いglibc環境のLinuxでビルドする場合は `make` とC++コンパイラーが必要です（Ubuntuでは `sudo apt install build-essential`）。ネイティブ配布版ではビルド時に同梱Pythonを使います。
+NAGISA V4の取得量は約149 MBです。対応CPUではAVX-512版を優先します。MacでNAGISA V4・つようら王11mini・AobaNNUEをビルドする前に、ターミナルで `xcode-select --install` を実行し、Command Line Toolsを入れてください。古いglibc環境のLinuxでビルドする場合は `make` とC++コンパイラーが必要です（Ubuntuでは `sudo apt install build-essential`）。ネイティブ配布版ではビルド時に同梱Pythonを使います。
 
-Macにもやねうら王v8.30の自動取得設定があります。取得した配布物にOS・CPU対応の実行ファイルが見つからない場合は、手持ちの対応USIエンジンを手動設定してください。Macの初期OS環境での導入操作は未検証です。
+Macでビルドツールなしで自動導入する場合は「やねうら王v8.30＋水匠5」を選べます。初期状態のMacでのFinderやGatekeeperの画面操作は未検証です。
 
 設定`.env`と棋譜等の`server/data/`、取得した`engines/`・`tools/cloudflared/`は、標準では実行ファイルの横に作成されます。アプリを終了してからこれらをバックアップしてください。別の保存先を使う場合は`SHOGI_ANALYZER_HOME`に絶対パスを指定します。更新時はユーザーデータを削除せず、アプリのファイルを置き換えます。詳しくは[ネイティブ配布版の説明](docs/PORTABLE.md)を参照してください。
 
